@@ -4,7 +4,7 @@ This project can be used to makte plots created with matplotlib nicer. It simpli
 ## setup
 `latex-plot-styles` can pe installed using pip:
 ```
-pip install latex-plot-styles
+pip install git+https://github.com/tobiweisss/latex-plot-styles.git
 ```
 To use the full functionality you need a running LaTeX installation on your system. On Debian based systems this can be installed using:
 ```
@@ -27,7 +27,7 @@ plt.savefig("your_fig.pdf", bbox_inches="tight")
 To configure your own styles you have to create an object from class `Config` and give this config object to `lps.set_style(your_config_object)`
 
 # warning
-This is just a small side project to simlify generating plots for my masters thesis. There are no automated tests, this is not ment for production, but feel free to use and adapt it for your own stuff. 
+This is just a small side project to simlify generating plots for my masters thesis. There are no automated tests, this is not ment for production, but feel free to use and adapt it for your own stuff.
 
 # changelog
 0.1.0 basic funcitionality for matplotlib styles<br>
