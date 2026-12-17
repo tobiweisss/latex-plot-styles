@@ -1,8 +1,8 @@
 # latex-plot-styles
-This project can be used to makte plots created with matplotlib nicer. It simplifys the styling options by providing a nice default configuration for thesis.
+This project can be used to make plots created with matplotlib nicer. It simplifies the styling options by providing a nice default configuration for theses.
 
 ## setup
-`latex-plot-styles` can pe installed using pip:
+`latex-plot-styles` can be installed using pip:
 ```
 pip install git+https://github.com/tobiweisss/latex-plot-styles.git
 ```
@@ -27,9 +27,9 @@ plt.savefig("your_fig.pdf", bbox_inches="tight")
 To configure your own styles you have to create an object from class `Config` and give this config object to `lps.set_style(your_config_object)`
 
 # warning
-This is just a small side project to simlify generating plots for my masters thesis. There are no automated tests, this is not ment for production, but feel free to use and adapt it for your own stuff.
+This started as a small side project to simplify generating plots for my master's thesis. It is tested in CI on Python 3.10 to 3.14, but the API may still change before version 1.0. Feel free to use and adapt it for your own stuff.
 
 # changelog
-0.1.0 basic funcitionality for matplotlib styles<br>
-0.1.1 fix typo in package name<br>
 0.1.2 change default colors to seaborn dark<br>
+0.1.1 fix typo in package name<br>
+0.1.0 basic functionality for matplotlib styles<br>

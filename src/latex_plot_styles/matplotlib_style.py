@@ -1,10 +1,14 @@
+"""Apply a configuration to matplotlib and seaborn."""
+
 import matplotlib.pyplot as plt
 import seaborn as sns
-from .configs import Config, THESIS_CONFIG
+
+from .configs import THESIS_CONFIG, Config
+
 
 def set_style(
-    config:Config=THESIS_CONFIG,
-):
+    config: Config = THESIS_CONFIG,
+) -> None:
     """Set the style of the plot according to the configuration object.
 
     Parameters
