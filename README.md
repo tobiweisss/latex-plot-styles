@@ -6,6 +6,10 @@ This project can be used to make plots created with matplotlib nicer. It simplif
 ```
 pip install git+https://github.com/tobiweisss/latex-plot-styles.git
 ```
+Supported versions: Python 3.10 to 3.14, matplotlib >= 3.6, seaborn >= 0.12, pydantic >= 2.0.
+
+> **Note:** Python 3.10 reached its end of life in October 2026. It is still supported and tested here,
+> but support will be dropped in a future release, at the latest once a dependency requires Python 3.11+.
 To use the full functionality you need a running LaTeX installation on your system. On Debian based systems this can be installed using:
 ```
 sudo apt install texlive-full

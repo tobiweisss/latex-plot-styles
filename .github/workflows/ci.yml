@@ -35,6 +35,20 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: uv run --locked pytest -v
 
+  test-lowest:
+    name: test (lowest supported versions)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv venv --python 3.10
+      # matplotlib < 3.8.4 was built against NumPy 1.x and fails to import with NumPy 2
+      - run: |
+          echo "numpy<2" > "$RUNNER_TEMP/constraints.txt"
+          uv pip install --resolution lowest-direct -c "$RUNNER_TEMP/constraints.txt" -e . --group dev
+      - run: uv pip list
+      - run: uv run --no-sync pytest -v
+
   build:
     runs-on: ubuntu-latest
     steps:
