@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 from .configs import THESIS_CONFIG, Config
-from .latex import missing_latex_requirements
+from .latex import latex_available, missing_latex_executables
 
 # Metric-compatible clones of common LaTeX fonts, tried in order when rendering without LaTeX.
 FONT_ALTERNATIVES: dict[str, list[str]] = {
@@ -17,25 +17,25 @@ FONT_ALTERNATIVES: dict[str, list[str]] = {
 }
 
 
-def _resolve_use_tex(use_tex: bool | str, font: str) -> bool:
+def _resolve_use_tex(use_tex: bool | str) -> bool:
     """Decide whether to render text with LaTeX.
 
     Warns when ``"auto"`` falls back to mathtext and raises when ``True`` is requested without LaTeX.
     """
     if use_tex is False:
         return False
-    missing_requirements = missing_latex_requirements(font)
-    if not missing_requirements:
+    if latex_available():
         return True
-    missing = ", ".join(missing_requirements)
+    missing = ", ".join(missing_latex_executables())
     if use_tex is True:
         raise RuntimeError(
-            f"use_tex=True requires a LaTeX installation, but these executables or packages were not found: {missing}. "
-            'Install LaTeX (e.g. "sudo apt install texlive-latex-extra cm-super dvipng ghostscript") '
-            'or set use_tex="auto" to fall back to matplotlib\'s mathtext.'
+            f"use_tex=True requires a LaTeX installation, but these executables were not found: {missing}. "
+            "Install LaTeX (e.g. "
+            '"sudo apt install texlive-latex-extra texlive-fonts-recommended cm-super dvipng ghostscript") '
+            "or set use_tex=False to use matplotlib's mathtext instead."
         )
     warnings.warn(
-        f"LaTeX not found or incomplete (missing: {missing}). Falling back to matplotlib's mathtext. "
+        f"LaTeX not found (missing: {missing}). Falling back to matplotlib's mathtext. "
         "Plots will look similar, but fonts may differ slightly from your LaTeX document.",
         stacklevel=3,
     )
@@ -81,7 +81,7 @@ def set_style(
     UserWarning
         If ``config.use_tex`` is ``"auto"`` and LaTeX is not installed.
     """
-    use_tex = _resolve_use_tex(config.use_tex, config.font)
+    use_tex = _resolve_use_tex(config.use_tex)
     tex_fonts = {
         "text.usetex": use_tex,
         "font.family": config.font_family,
