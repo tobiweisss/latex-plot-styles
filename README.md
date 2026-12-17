@@ -19,7 +19,7 @@ sudo apt install texlive-latex-extra texlive-fonts-recommended cm-super dvipng g
 Without LaTeX, plots still work: by default (`use_tex="auto"`) `latex-plot-styles` warns and falls back to matplotlib's
 built-in math rendering with a similar font (e.g. TeX Gyre Pagella or P052 for Palatino, if installed).
 Set `use_tex=True` in your `Config` to require LaTeX (raises an error if it is missing) or `use_tex=False` to never use it.
-Use `lps.latex_available()` to check whether LaTeX was found.
+Use `lps.latex_available()` to check whether LaTeX was found (`lps.latex_available("Palatino")` also checks the LaTeX files for that font).
 
 ## usage
 Instead of configuring the styles and sizes for all your plots you can just do

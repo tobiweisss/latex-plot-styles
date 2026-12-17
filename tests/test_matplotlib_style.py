@@ -23,28 +23,30 @@ def restore_rcparams():
         yield
 
 
+@pytest.fixture(autouse=True)
+def clear_latex_cache():
+    latex.missing_latex_requirements.cache_clear()
+    yield
+    latex.missing_latex_requirements.cache_clear()
+
+
 @pytest.fixture
 def no_latex(monkeypatch):
     monkeypatch.setattr(latex.shutil, "which", lambda _: None)
-    latex.latex_available.cache_clear()
-    yield
-    latex.latex_available.cache_clear()
 
 
 @pytest.fixture
 def fake_latex(monkeypatch):
     monkeypatch.setattr(latex.shutil, "which", lambda exe: f"/usr/bin/{exe}")
-    latex.latex_available.cache_clear()
-    yield
-    latex.latex_available.cache_clear()
+    monkeypatch.setattr(latex, "_find_tex_files", lambda names: set(names))
 
 
 @pytest.fixture
 def real_latex():
-    latex.latex_available.cache_clear()
-    if not lps.latex_available():
+    missing = latex.missing_latex_requirements(TEX_CONFIG.font)
+    if missing:
         if REQUIRE_LATEX:
-            pytest.fail(f"LaTeX required but missing: {latex.missing_latex_executables()}")
+            pytest.fail(f"LaTeX required but missing: {missing}")
         pytest.skip("LaTeX not installed")
 
 
@@ -82,7 +84,7 @@ def test_auto_uses_latex_when_available(fake_latex):
 
 
 def test_auto_falls_back_without_latex(no_latex):
-    with pytest.warns(UserWarning, match="LaTeX not found"):
+    with pytest.warns(UserWarning, match="LaTeX not found or incomplete"):
         lps.set_style()
     rc = matplotlib.rcParams
     assert rc["text.usetex"] is False
@@ -112,3 +114,11 @@ def test_render_pdf_without_latex(no_latex, tmp_path):
 def test_render_pdf_with_latex(real_latex, tmp_path):
     lps.set_style(TEX_CONFIG)
     render_pdf(tmp_path / "fig.pdf")
+
+
+def test_auto_falls_back_with_missing_package(monkeypatch):
+    monkeypatch.setattr(latex.shutil, "which", lambda exe: f"/usr/bin/{exe}")
+    monkeypatch.setattr(latex, "_find_tex_files", lambda names: set(names) - {"mathpazo.sty"})
+    with pytest.warns(UserWarning, match=r"mathpazo\.sty"):
+        lps.set_style()
+    assert matplotlib.rcParams["text.usetex"] is False
