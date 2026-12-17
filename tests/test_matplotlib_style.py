@@ -1,3 +1,6 @@
+import os
+import warnings
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -6,8 +9,12 @@ import matplotlib.pyplot as plt
 import pytest
 
 import latex_plot_styles as lps
+from latex_plot_styles import latex
 
 NO_TEX_CONFIG = lps.THESIS_CONFIG.model_copy(update={"use_tex": False, "font": "DejaVu Serif"})
+TEX_CONFIG = lps.THESIS_CONFIG.model_copy(update={"use_tex": True})
+# Set in the CI job that installs LaTeX, so LaTeX tests fail instead of being skipped there.
+REQUIRE_LATEX = os.environ.get("LPS_REQUIRE_LATEX") == "1"
 
 
 @pytest.fixture(autouse=True)
@@ -16,29 +23,92 @@ def restore_rcparams():
         yield
 
 
+@pytest.fixture
+def no_latex(monkeypatch):
+    monkeypatch.setattr(latex.shutil, "which", lambda _: None)
+    latex.latex_available.cache_clear()
+    yield
+    latex.latex_available.cache_clear()
+
+
+@pytest.fixture
+def fake_latex(monkeypatch):
+    monkeypatch.setattr(latex.shutil, "which", lambda exe: f"/usr/bin/{exe}")
+    latex.latex_available.cache_clear()
+    yield
+    latex.latex_available.cache_clear()
+
+
+@pytest.fixture
+def real_latex():
+    latex.latex_available.cache_clear()
+    if not lps.latex_available():
+        if REQUIRE_LATEX:
+            pytest.fail(f"LaTeX required but missing: {latex.missing_latex_executables()}")
+        pytest.skip("LaTeX not installed")
+
+
+def render_pdf(path):
+    fig, ax = plt.subplots(figsize=lps.get_size(fraction=0.5))
+    ax.plot([0, 1, 2], [0, 1, 4], label=r"$\alpha^2$")
+    ax.set_xlabel(r"time $t$ in s")
+    ax.legend()
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+    assert path.stat().st_size > 0
+
+
 def test_set_style_applies_config():
     lps.set_style(NO_TEX_CONFIG)
     rc = matplotlib.rcParams
     assert rc["text.usetex"] is False
     assert rc["font.family"] == ["serif"]
-    assert rc["font.serif"] == ["DejaVu Serif"]
+    assert rc["font.serif"][0] == "DejaVu Serif"
     assert rc["font.size"] == NO_TEX_CONFIG.font_size
     assert rc["axes.labelsize"] == NO_TEX_CONFIG.axes_labelsize
     assert rc["legend.fontsize"] == NO_TEX_CONFIG.legend_fontsize
 
 
-def test_default_config_enables_usetex():
-    lps.set_style()
+def test_thesis_config_defaults_to_auto():
+    assert lps.THESIS_CONFIG.use_tex == "auto"
+
+
+def test_auto_uses_latex_when_available(fake_latex):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        lps.set_style()
     assert matplotlib.rcParams["text.usetex"] is True
+    assert matplotlib.rcParams["font.serif"] == ["Palatino"]
 
 
-def test_render_pdf(tmp_path):
-    lps.set_style(NO_TEX_CONFIG)
-    fig, ax = plt.subplots(figsize=lps.get_size(fraction=0.5))
-    ax.plot([0, 1, 2], [0, 1, 4], label="data")
-    ax.set_xlabel("x")
-    ax.legend()
-    out = tmp_path / "fig.pdf"
-    fig.savefig(out, bbox_inches="tight")
-    plt.close(fig)
-    assert out.stat().st_size > 0
+def test_auto_falls_back_without_latex(no_latex):
+    with pytest.warns(UserWarning, match="LaTeX not found"):
+        lps.set_style()
+    rc = matplotlib.rcParams
+    assert rc["text.usetex"] is False
+    assert rc["font.serif"][:2] == ["Palatino", "TeX Gyre Pagella"]
+    assert "DejaVu Serif" in rc["font.serif"]
+    assert rc["mathtext.fontset"] == "custom"
+    assert rc["mathtext.cal"] == "cmsy10"
+
+
+def test_use_tex_true_without_latex_raises(no_latex):
+    with pytest.raises(RuntimeError, match="requires a LaTeX installation"):
+        lps.set_style(TEX_CONFIG)
+
+
+def test_use_tex_false_does_not_warn(no_latex):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        lps.set_style(NO_TEX_CONFIG)
+
+
+def test_render_pdf_without_latex(no_latex, tmp_path):
+    with pytest.warns(UserWarning, match="LaTeX not found"):
+        lps.set_style()
+    render_pdf(tmp_path / "fig.pdf")
+
+
+def test_render_pdf_with_latex(real_latex, tmp_path):
+    lps.set_style(TEX_CONFIG)
+    render_pdf(tmp_path / "fig.pdf")

@@ -1,12 +1,18 @@
 """Style configuration objects and predefined configs."""
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 
 class Config(BaseModel):
-    """Plot style configuration: fonts, font sizes, stylesheet, color palette and LaTeX text dimensions (pt)."""
+    """Plot style configuration: fonts, font sizes, stylesheet, color palette and LaTeX text dimensions (pt).
 
-    use_tex: bool
+    ``use_tex`` controls text rendering: ``True`` requires LaTeX, ``False`` uses matplotlib's mathtext,
+    and ``"auto"`` uses LaTeX if it is installed and falls back to mathtext otherwise.
+    """
+
+    use_tex: bool | Literal["auto"]
     font_family: str
     font: str
     axes_labelsize: int
@@ -21,7 +27,7 @@ class Config(BaseModel):
 
 
 THESIS_CONFIG = Config(
-    use_tex=True,
+    use_tex="auto",
     font_family="serif",
     font="Palatino",
     axes_labelsize=8,

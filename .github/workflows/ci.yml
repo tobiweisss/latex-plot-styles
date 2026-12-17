@@ -35,6 +35,20 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: uv run --locked pytest -v
 
+  test-latex:
+    name: test (with LaTeX)
+    runs-on: ubuntu-latest
+    env:
+      LPS_REQUIRE_LATEX: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-extra texlive-fonts-recommended cm-super dvipng ghostscript
+      - run: uv run --locked pytest -v
+
   test-lowest:
     name: test (lowest supported versions)
     runs-on: ubuntu-latest
