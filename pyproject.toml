@@ -9,41 +9,52 @@ dependencies = [
     "pydantic>=2.10.6",
     "seaborn>=0.13.2",
 ]
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-    {name = "Tobias Weiß"},
-    {email = "lebottel.team@gmail.com"}
+    {name = "Tobias Weiß", email = "latexplotstyles@tobias-weisss.de"},
 ]
-classifiers=[
+classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "ty>=1.5.0",
+]
+
 [build-system]
-requires = ["setuptools >= 65.5"]
+requires = ["uv_build>=0.12.9,<0.13"]
+build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 120
-indent-width = 4
-exclude = ["tests"]
 
-[toll.ruff.format]
-quote-style = "double"
-indent-style = "space"
+[tool.ruff.format]
 line-ending = "lf"
-docstring-code-line-length = "dynamic"
+docstring-code-format = true
 
 [tool.ruff.lint]
 select = [
     "F",    # pyflakes
-    "E",    # pydodestyle
+    "E",    # pycodestyle
     "I",    # isort
-    "ANN",  # flake8 type annotations
-    "RUF",  # ruff specific rules
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "D",    # pydocstyle
+    "ANN",  # flake8-annotations
+    "PT",   # flake8-pytest-style
+    "RUF",  # ruff-specific rules
 ]
-ignore = ["ANN101", "ANN102"]# ignore missing type annotations for self and cls in 
 
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN", "D"]
 
 [tool.ruff.lint.pydocstyle]
-convention = "google"
+convention = "numpy"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
