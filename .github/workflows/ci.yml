@@ -45,8 +45,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: |
           sudo apt-get update
+          # texlive-fonts-extra and texlive-plain-generic are only needed for the acm preset (Libertine fonts)
           sudo apt-get install -y --no-install-recommends \
-            texlive-latex-extra texlive-fonts-recommended cm-super dvipng ghostscript
+            texlive-latex-extra texlive-fonts-recommended cm-super dvipng ghostscript \
+            texlive-fonts-extra texlive-plain-generic
       - run: uv run --locked pytest -v
 
   test-lowest:

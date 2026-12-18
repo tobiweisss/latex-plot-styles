@@ -16,6 +16,7 @@ For text rendered by LaTeX (fonts identical to your document) you need a LaTeX i
 ```
 sudo apt install texlive-latex-extra texlive-fonts-recommended cm-super dvipng ghostscript
 ```
+The `acm` preset additionally needs the Libertine fonts (`sudo apt install texlive-fonts-extra texlive-plain-generic`, about 2 GB).
 Without LaTeX, plots still work: by default (`use_tex="auto"`) `latex-plot-styles` warns and falls back to matplotlib's
 built-in math rendering with a similar font (e.g. TeX Gyre Pagella or P052 for Palatino, if installed).
 Set `use_tex=True` in your `Config` to require LaTeX (raises an error if it is missing) or `use_tex=False` to never use it.
@@ -31,14 +32,55 @@ Instead of configuring the styles and sizes for all your plots you can just do
 import latex_plot_styles as lps
 import matplotlib.pyplot as plt
 
-lps.set_style()
-fig, ax = plt.subplots(1, 1, figsize=lps.get_size())
+lps.set_style("ieee")
+fig, ax = plt.subplots(1, 1, figsize=lps.get_size("ieee"))
 ...
 plt.savefig("your_fig.pdf", bbox_inches="tight")
 ```
+Without arguments, `set_style()` and `get_size()` use the `thesis` preset.
+
+In two-column documents, `get_size` returns the width of one column by default. Use `span="text"` for a figure
+spanning both columns (`figure*`), and `fraction` for a part of the width, e.g. two figures side by side:
+```Python
+lps.get_size("ieee", span="text")  # figure* across both columns
+lps.get_size("ieee", fraction=0.5)  # half a column
+lps.get_size("ieee", subplots=(2, 1))  # two rows of subplots, twice as tall
+```
+
+## presets
+Dimensions are measured with TeX Live 2025. All presets use 8pt text (10pt for `beamer`), which matches typical caption sizes.
+
+| preset | document class | font |
+|---|---|---|
+| `thesis` | custom thesis layout (A4, 455pt text width) | Palatino |
+| `article` | `\documentclass[a4paper,10pt]{article}` | Computer Modern |
+| `ieee` | `\documentclass[conference]{IEEEtran}` (two columns) | Times |
+| `acm` | `\documentclass[sigconf]{acmart}` (two columns) | Linux Libertine |
+| `lncs` | `\documentclass{llncs}` (Springer LNCS) | Computer Modern |
+| `elsevier-preprint` | `\documentclass[preprint]{elsarticle}` (also `review`) | Computer Modern |
+| `elsevier-1p` | `\documentclass[1p]{elsarticle}` | Computer Modern |
+| `elsevier-3p` | `\documentclass[3p]{elsarticle}` | Computer Modern |
+| `elsevier-3p-twocolumn` | `\documentclass[3p,twocolumn]{elsarticle}` | Computer Modern |
+| `elsevier-5p` | `\documentclass[5p]{elsarticle}` (two columns) | Computer Modern |
+| `beamer` | `\documentclass[aspectratio=169]{beamer}` | Computer Modern Sans |
 
 ## configure your own styles
-To configure your own styles you have to create an object from class `Config` and give this config object to `lps.set_style(your_config_object)`
+Change single settings of a preset with `model_copy`, or create a `Config` from scratch. Only `width` and `height`
+(in pt) are required, everything else has defaults:
+```Python
+my_style = lps.PRESETS["ieee"].model_copy(update={"font_size": 9, "legend_fontsize": 7})
+my_doc = lps.Config(width=418.25555, height=595.80026, latex_preamble=r"\usepackage{siunitx}")
+
+lps.set_style(my_doc)
+fig, ax = plt.subplots(figsize=lps.get_size(my_doc))
+```
+To get the dimensions of your own document, add this to its body (after `\maketitle`, as some classes like
+`acmart` only switch to two columns there), compile it and look for the values in the log:
+```latex
+\typeout{textwidth: \the\textwidth, columnwidth: \the\columnwidth, textheight: \the\textheight}
+```
+Set `column_width` only for two-column documents. `latex_preamble` is added to the LaTeX preamble used for the plot's
+text, e.g. for font packages or `siunitx`; it is ignored without LaTeX.
 
 ## warning
 This started as a small side project to simplify generating plots for my master's thesis. It is tested in CI on Python 3.10 to 3.15, but the API may still change before version 1.0. Feel free to use and adapt it for your own stuff.
@@ -51,6 +93,10 @@ This started as a small side project to simplify generating plots for my master'
 - `get_size` caps the figure height at the text height of the config
 - support for Python 3.10 to 3.15, matplotlib >= 3.6, seaborn >= 0.12, pydantic >= 2.0
 - automated tests and CI
+- presets for common document classes (`ieee`, `acm`, `lncs`, Elsevier layouts, `beamer`, ...): `lps.set_style("ieee")`, `lps.get_size("ieee")`, `lps.PRESETS`
+- `get_size(span="text")` for figures spanning both columns in two-column documents
+- `Config`: new `column_width` and `latex_preamble` fields, all fields except `width` and `height` have defaults
+- fallback without LaTeX: fix crash for sans-serif fonts, Computer Modern fonts render with matching math
 
 0.1.2 change default colors to seaborn dark<br>
 0.1.1 fix typo in package name<br>
