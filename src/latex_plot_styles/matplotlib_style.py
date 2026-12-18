@@ -6,7 +6,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from .configs import THESIS_CONFIG, Config
+from .configs import Config, resolve_config
 from .latex import latex_available, missing_latex_executables
 
 # Metric-compatible clones of common LaTeX fonts, tried in order when rendering without LaTeX.
@@ -14,6 +14,11 @@ FONT_ALTERNATIVES: dict[str, list[str]] = {
     "Palatino": ["TeX Gyre Pagella", "Palatino Linotype", "URW Palladio L", "P052"],
     "Times": ["TeX Gyre Termes", "Times New Roman", "Nimbus Roman", "Nimbus Roman No9 L"],
     "Helvetica": ["TeX Gyre Heros", "Arial", "Nimbus Sans", "Nimbus Sans L"],
+    "Linux Libertine": ["Linux Libertine O", "Libertinus Serif"],
+    # cmr10 is bundled with matplotlib, so Computer Modern Roman always resolves. Its sans-serif sibling cmss10
+    # is not used: it has no bold, italic or minus sign, so DejaVu Sans is the better fallback there.
+    "Computer Modern Roman": ["CMU Serif", "Latin Modern Roman", "cmr10"],
+    "Computer Modern Sans Serif": ["CMU Sans Serif", "Latin Modern Sans"],
 }
 
 
@@ -48,42 +53,58 @@ def _font_rcparams(config: Config, use_tex: bool) -> dict[str, object]:
     if use_tex:
         return {f"font.{family}": [config.font]}
     fallbacks = [*FONT_ALTERNATIVES.get(config.font, []), *mpl.rcParamsDefault.get(f"font.{family}", [])]
+    if config.font == "Computer Modern Roman":
+        return {
+            f"font.{family}": [config.font, *fallbacks],
+            # Matplotlib's built-in Computer Modern math, matching LaTeX's default.
+            "mathtext.fontset": "cm",
+            # cmr10 has no unicode minus sign, so render tick labels with mathtext as well.
+            "axes.formatter.use_mathtext": True,
+        }
+    # mathtext uses fontconfig patterns, where the generic sans-serif family is called "sans".
+    math_family = "sans" if family == "sans-serif" else family
     return {
         f"font.{family}": [config.font, *fallbacks],
         # Render math in the same font as the text instead of matplotlib's default DejaVu Sans.
         "mathtext.fontset": "custom",
-        "mathtext.rm": family,
-        "mathtext.it": f"{family}:italic",
-        "mathtext.bf": f"{family}:bold",
+        "mathtext.rm": math_family,
+        "mathtext.it": f"{math_family}:italic",
+        "mathtext.bf": f"{math_family}:bold",
         # Computer Modern's calligraphic capitals (bundled with matplotlib), as used by LaTeX's \mathcal.
         # The default "cursive" is missing on many systems and makes matplotlib log font warnings.
         "mathtext.cal": "cmsy10",
+        # Reset in case a Computer Modern config was applied before.
+        "axes.formatter.use_mathtext": False,
     }
 
 
 def set_style(
-    config: Config = THESIS_CONFIG,
+    config: Config | str = "thesis",
 ) -> None:
     """Set the style of the plot according to the configuration object.
 
     Parameters
     ----------
-    config : Config, optional
-        Configuration object. Default is THESIS_CONFIG.
+    config : Config or str, optional
+        Configuration object or preset name (see ``PRESETS``). Default is ``"thesis"``.
 
     Raises
     ------
     RuntimeError
         If ``config.use_tex`` is ``True`` but LaTeX is not installed.
+    ValueError
+        If ``config`` is not a known preset name.
 
     Warns
     -----
     UserWarning
         If ``config.use_tex`` is ``"auto"`` and LaTeX is not installed.
     """
+    config = resolve_config(config)
     use_tex = _resolve_use_tex(config.use_tex)
     tex_fonts = {
         "text.usetex": use_tex,
+        "text.latex.preamble": config.latex_preamble if use_tex else "",
         "font.family": config.font_family,
         **_font_rcparams(config, use_tex),
         "axes.labelsize": config.axes_labelsize,

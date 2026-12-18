@@ -1,20 +1,23 @@
 """Compute LaTeX-compatible figure sizes."""
 
-from .configs import THESIS_CONFIG, Config
+from typing import Literal
+
+from .configs import Config, resolve_config
 
 
 def get_size(
-    config: Config | None = THESIS_CONFIG,
+    config: Config | str | None = "thesis",
     width: float | None = None,
     fraction: float = 1,
     subplots: tuple[int, int] = (1, 1),
+    span: Literal["column", "text"] = "column",
 ) -> tuple[float, float]:
     """Get a LaTeX-compatible figure size for a given fraction of the text width and a given aspect ratio.
 
     Parameters
     ----------
-    config : Config, optional
-        Configuration object. Default is THESIS_CONFIG.
+    config : Config or str, optional
+        Configuration object or preset name (see ``PRESETS``). Default is ``"thesis"``.
     width : float|None
         Width of the plot in points. Default is None and the width is taken from the config object.
         If the width is provided, the config object is ignored.
@@ -22,6 +25,9 @@ def get_size(
         Fraction of the text width to occupy. Default is 1.
     subplots : tuple, optional
         Number of subplots. Default is (1,1).
+    span : {"column", "text"}, optional
+        In two-column documents, ``"column"`` (default) fits a figure into one column and ``"text"`` spans
+        both columns (``figure*``). In one-column documents both give the full text width.
 
     Returns
     -------
@@ -32,7 +38,8 @@ def get_size(
     if width is None:
         if config is None:
             raise ValueError("At least one of width or config must be provided.")
-        width = config.width
+        config = resolve_config(config)
+        width = config.column_width if span == "column" and config.column_width is not None else config.width
         max_height = config.height
     else:
         max_height = None
