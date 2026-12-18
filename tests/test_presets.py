@@ -24,8 +24,9 @@ def test_two_column_presets_have_column_width():
     assert {name for name, c in lps.PRESETS.items() if c.column_width is not None} == set(TWO_COLUMN_PRESETS)
 
 
-def test_thesis_preset_is_thesis_config():
-    assert lps.PRESETS["thesis"] is lps.THESIS_CONFIG
+def test_thesis_config_is_deprecated_alias():
+    with pytest.warns(DeprecationWarning, match="THESIS_CONFIG is deprecated"):
+        assert lps.THESIS_CONFIG is lps.PRESETS["thesis"]
 
 
 def test_config_needs_only_dimensions():

@@ -2,11 +2,11 @@
 
 from typing import Literal
 
-from .configs import THESIS_CONFIG, Config, resolve_config
+from .configs import Config, resolve_config
 
 
 def get_size(
-    config: Config | str | None = THESIS_CONFIG,
+    config: Config | str | None = "thesis",
     width: float | None = None,
     fraction: float = 1,
     subplots: tuple[int, int] = (1, 1),
@@ -17,7 +17,7 @@ def get_size(
     Parameters
     ----------
     config : Config or str, optional
-        Configuration object or preset name (see ``PRESETS``). Default is THESIS_CONFIG.
+        Configuration object or preset name (see ``PRESETS``). Default is ``"thesis"``.
     width : float|None
         Width of the plot in points. Default is None and the width is taken from the config object.
         If the width is provided, the config object is ignored.

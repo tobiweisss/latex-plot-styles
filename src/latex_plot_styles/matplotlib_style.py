@@ -6,7 +6,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from .configs import THESIS_CONFIG, Config, resolve_config
+from .configs import Config, resolve_config
 from .latex import latex_available, missing_latex_executables
 
 # Metric-compatible clones of common LaTeX fonts, tried in order when rendering without LaTeX.
@@ -79,14 +79,14 @@ def _font_rcparams(config: Config, use_tex: bool) -> dict[str, object]:
 
 
 def set_style(
-    config: Config | str = THESIS_CONFIG,
+    config: Config | str = "thesis",
 ) -> None:
     """Set the style of the plot according to the configuration object.
 
     Parameters
     ----------
     config : Config or str, optional
-        Configuration object or preset name (see ``PRESETS``). Default is THESIS_CONFIG.
+        Configuration object or preset name (see ``PRESETS``). Default is ``"thesis"``.
 
     Raises
     ------

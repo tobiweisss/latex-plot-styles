@@ -6,8 +6,8 @@ from conftest import render_pdf
 
 import latex_plot_styles as lps
 
-NO_TEX_CONFIG = lps.THESIS_CONFIG.model_copy(update={"use_tex": False, "font": "DejaVu Serif"})
-TEX_CONFIG = lps.THESIS_CONFIG.model_copy(update={"use_tex": True})
+NO_TEX_CONFIG = lps.PRESETS["thesis"].model_copy(update={"use_tex": False, "font": "DejaVu Serif"})
+TEX_CONFIG = lps.PRESETS["thesis"].model_copy(update={"use_tex": True})
 
 
 def test_set_style_applies_config():
@@ -22,7 +22,7 @@ def test_set_style_applies_config():
 
 
 def test_thesis_config_defaults_to_auto():
-    assert lps.THESIS_CONFIG.use_tex == "auto"
+    assert lps.PRESETS["thesis"].use_tex == "auto"
 
 
 def test_auto_uses_latex_when_available(fake_latex):

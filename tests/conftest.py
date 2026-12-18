@@ -46,7 +46,7 @@ def real_latex():
         pytest.skip("LaTeX not installed")
 
 
-def render_pdf(path, config=lps.THESIS_CONFIG):
+def render_pdf(path, config=lps.PRESETS["thesis"]):
     """Render a small figure with text and math to ``path`` and check that a file was written."""
     fig, ax = plt.subplots(figsize=lps.get_size(config, fraction=0.5))
     ax.plot([-1, 0, 1, 2], [1, 0, 1, 4], label=r"$\alpha^2$")

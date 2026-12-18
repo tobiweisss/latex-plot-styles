@@ -1,15 +1,28 @@
 """Matplotlib styles and figure sizes for publication-ready plots in LaTeX documents."""
 
-from .configs import PRESETS, THESIS_CONFIG, Config
+import warnings
+from typing import Any
+
+from .configs import PRESETS, Config
 from .figure_size import get_size
 from .latex import latex_available
 from .matplotlib_style import set_style
 
 __all__ = [
     "PRESETS",
-    "THESIS_CONFIG",
     "Config",
     "get_size",
     "latex_available",
     "set_style",
 ]
+
+
+def __getattr__(name: str) -> Any:  # noqa: ANN401
+    if name == "THESIS_CONFIG":
+        warnings.warn(
+            'THESIS_CONFIG is deprecated, use PRESETS["thesis"] or the preset name "thesis" instead.',
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return PRESETS["thesis"]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -8,7 +8,7 @@ GOLDEN_RATIO = (5**0.5 - 1) / 2
 
 def test_default_uses_thesis_width():
     width, height = lps.get_size()
-    assert width == pytest.approx(lps.THESIS_CONFIG.width * INCHES_PER_PT)
+    assert width == pytest.approx(lps.PRESETS["thesis"].width * INCHES_PER_PT)
     assert height == pytest.approx(width * GOLDEN_RATIO)
 
 
@@ -33,7 +33,7 @@ def test_subplots_scale_height():
 
 def test_height_capped_by_config():
     _, height = lps.get_size(subplots=(10, 1))
-    assert height == pytest.approx(lps.THESIS_CONFIG.height * INCHES_PER_PT)
+    assert height == pytest.approx(lps.PRESETS["thesis"].height * INCHES_PER_PT)
 
 
 def test_no_width_and_no_config_raises():

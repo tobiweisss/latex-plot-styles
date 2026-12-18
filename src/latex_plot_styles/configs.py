@@ -33,15 +33,10 @@ class Config(BaseModel):
     color_palette: str = "deep"
 
 
-THESIS_CONFIG = Config(
-    font="Palatino",
-    width=455.24411,
-    height=654.41351,
-)
-
 # Dimensions measured with TeX Live 2025 (\the\textwidth, \the\columnwidth, \the\textheight in the body).
 PRESETS: dict[str, Config] = {
-    "thesis": THESIS_CONFIG,
+    # Thesis layout this package was originally written for
+    "thesis": Config(font="Palatino", width=455.24411, height=654.41351),
     # \documentclass[a4paper,10pt]{article}
     "article": Config(width=345.0, height=598.0),
     # \documentclass[conference]{IEEEtran} (journal: same widths, textheight 696pt)

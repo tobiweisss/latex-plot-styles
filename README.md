@@ -97,6 +97,7 @@ This started as a small side project to simplify generating plots for my master'
 - `get_size(span="text")` for figures spanning both columns in two-column documents
 - `Config`: new `column_width` and `latex_preamble` fields, all fields except `width` and `height` have defaults
 - fallback without LaTeX: fix crash for sans-serif fonts, Computer Modern fonts render with matching math
+- `THESIS_CONFIG` is deprecated, use `PRESETS["thesis"]` or `"thesis"` instead
 
 0.1.2 change default colors to seaborn dark<br>
 0.1.1 fix typo in package name<br>
