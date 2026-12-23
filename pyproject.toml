@@ -24,7 +24,17 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
     "Operating System :: OS Independent",
+    "Framework :: Matplotlib",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Typing :: Typed",
 ]
+keywords = ["matplotlib", "latex", "plots", "publication", "thesis", "figures"]
+
+[project.urls]
+Repository = "https://github.com/tobiweisss/latex-plot-styles"
+Changelog = "https://github.com/tobiweisss/latex-plot-styles/blob/main/CHANGELOG.md"
+Issues = "https://github.com/tobiweisss/latex-plot-styles/issues"
 
 [dependency-groups]
 dev = [
