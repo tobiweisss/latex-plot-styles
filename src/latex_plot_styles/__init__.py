@@ -1,6 +1,7 @@
 """Matplotlib styles and figure sizes for publication-ready plots in LaTeX documents."""
 
 import warnings
+from importlib.metadata import version
 from typing import Any
 
 from .configs import PRESETS, Config
@@ -9,6 +10,8 @@ from .helpers import savefig, style, subplots
 from .latex import latex_available
 from .matplotlib_style import set_style
 from .palettes import PALETTES
+
+__version__ = version("latex_plot_styles")
 
 __all__ = [
     "PALETTES",
