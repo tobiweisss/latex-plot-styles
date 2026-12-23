@@ -9,6 +9,7 @@ import pytest
 
 import latex_plot_styles as lps
 from latex_plot_styles import latex
+from latex_plot_styles.matplotlib_style import _active_config
 
 # Set in the CI job that installs LaTeX, so LaTeX tests fail instead of being skipped there.
 REQUIRE_LATEX = os.environ.get("LPS_REQUIRE_LATEX") == "1"
@@ -16,8 +17,10 @@ REQUIRE_LATEX = os.environ.get("LPS_REQUIRE_LATEX") == "1"
 
 @pytest.fixture(autouse=True)
 def restore_rcparams():
+    token = _active_config.set(None)
     with matplotlib.rc_context():
         yield
+    _active_config.reset(token)
     plt.close("all")
 
 

@@ -1,6 +1,7 @@
 """Apply a configuration to matplotlib and seaborn."""
 
 import warnings
+from contextvars import ContextVar
 from typing import TYPE_CHECKING
 
 import matplotlib as mpl
@@ -14,6 +15,9 @@ from .palettes import LINE_STYLES, PALETTES
 
 if TYPE_CHECKING:
     from cycler import Cycler  # installed with matplotlib
+
+# Config applied by the last set_style call; used by the helpers when no config is given.
+_active_config: ContextVar[Config | None] = ContextVar("active_config", default=None)
 
 # Metric-compatible clones of common LaTeX fonts, tried in order when rendering without LaTeX.
 FONT_ALTERNATIVES: dict[str, list[str]] = {
@@ -107,6 +111,7 @@ def set_style(
         If ``config.use_tex`` is ``"auto"`` and LaTeX is not installed.
     """
     config = resolve_config(config)
+    _active_config.set(config)
     use_tex = _resolve_use_tex(config.use_tex)
     tex_fonts = {
         "text.usetex": use_tex,
