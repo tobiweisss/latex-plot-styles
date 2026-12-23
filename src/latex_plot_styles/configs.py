@@ -15,6 +15,9 @@ class Config(BaseModel):
     and ``"auto"`` uses LaTeX if it is installed and falls back to mathtext otherwise.
     ``latex_preamble`` is added to the preamble LaTeX uses for the plot's text, e.g. to load font packages
     or ``siunitx``. It is ignored when rendering without LaTeX.
+
+    ``color_palette`` is a name from ``PALETTES`` (colorblind-safe), any seaborn palette name, or a list of colors.
+    ``line_styles=True`` also cycles line styles, so lines stay distinguishable when printed in grayscale.
     """
 
     width: float
@@ -30,7 +33,8 @@ class Config(BaseModel):
     xtick_labelsize: int = 8
     ytick_labelsize: int = 8
     stylesheet_name: str = "seaborn-v0_8"
-    color_palette: str = "deep"
+    color_palette: str | list[str] = "deep"
+    line_styles: bool = False
 
 
 # Dimensions measured with TeX Live 2025 (\the\textwidth, \the\columnwidth, \the\textheight in the body).

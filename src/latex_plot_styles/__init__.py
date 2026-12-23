@@ -7,8 +7,10 @@ from .configs import PRESETS, Config
 from .figure_size import get_size
 from .latex import latex_available
 from .matplotlib_style import set_style
+from .palettes import PALETTES
 
 __all__ = [
+    "PALETTES",
     "PRESETS",
     "Config",
     "get_size",
