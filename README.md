@@ -190,6 +190,9 @@ version 1.0. Python 3.10 reached its end of life in October 2026; it is still su
 in a future release. See the [changelog](https://github.com/tobiweisss/latex-plot-styles/blob/main/CHANGELOG.md) for
 changes between versions.
 
+Bug reports and suggestions are welcome as [GitHub issues](https://github.com/tobiweisss/latex-plot-styles/issues).
+Bug fixes, new features and presets for further document classes are welcome as pull requests.
+
 ## Acknowledgements
 
 - The idea for this package and its figure size calculation come from Dr. Jack Walton's blog post
