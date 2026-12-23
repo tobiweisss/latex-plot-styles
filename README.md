@@ -30,14 +30,25 @@ Either install the packages listed above or set `use_tex=False` in your `Config`
 Instead of configuring the styles and sizes for all your plots you can just do
 ```Python
 import latex_plot_styles as lps
-import matplotlib.pyplot as plt
 
-lps.set_style("ieee")
-fig, ax = plt.subplots(1, 1, figsize=lps.get_size("ieee"))
-...
-plt.savefig("your_fig.pdf", bbox_inches="tight")
+with lps.style("ieee"):
+    fig, ax = lps.subplots()  # sized for one column of the ieee preset
+    ...
+    lps.savefig("your_fig.pdf")
 ```
-Without arguments, `set_style()` and `get_size()` use the `thesis` preset.
+- `lps.style(...)` applies a style only inside the `with` block and restores all matplotlib settings afterwards.
+  Use `lps.set_style(...)` instead to apply it for the rest of the script.
+- `lps.subplots(nrows, ncols, ...)` works like `plt.subplots`, with the figure size taken from the active style
+  (or the `thesis` preset if none is set). Pass `config=` to use another one, and `fraction`/`span` as for `get_size`.
+- `lps.savefig(path)` saves the current figure with `bbox_inches="tight"` and without creation date, so regenerated
+  PDF and SVG files are byte-identical. With LaTeX (`use_tex`), PDFs still differ between runs because of how
+  matplotlib embeds the LaTeX fonts.
+
+Without arguments, `style()`, `set_style()` and `get_size()` use the `thesis` preset. Use `get_size` directly
+with plain matplotlib:
+```Python
+fig, ax = plt.subplots(1, 1, figsize=lps.get_size("ieee"))
+```
 
 In two-column documents, `get_size` returns the width of one column by default. Use `span="text"` for a figure
 spanning both columns (`figure*`), and `fraction` for a part of the width, e.g. two figures side by side:
@@ -118,6 +129,7 @@ This started as a small side project to simplify generating plots for my master'
 - fallback without LaTeX: fix crash for sans-serif fonts, Computer Modern fonts render with matching math
 - `THESIS_CONFIG` is deprecated, use `PRESETS["thesis"]` or `"thesis"` instead
 - colorblind-safe palettes (`okabe-ito`, `tol-bright`, `tol-vibrant`, `tol-muted`, `tol-high-contrast`) and `line_styles=True` for grayscale-friendly plots
+- `lps.style()` context manager, `lps.subplots()` sized from the active style, `lps.savefig()` with reproducible output
 
 0.1.2 change default colors to seaborn dark<br>
 0.1.1 fix typo in package name<br>

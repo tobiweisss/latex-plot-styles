@@ -5,6 +5,7 @@ from typing import Any
 
 from .configs import PRESETS, Config
 from .figure_size import get_size
+from .helpers import savefig, style, subplots
 from .latex import latex_available
 from .matplotlib_style import set_style
 from .palettes import PALETTES
@@ -15,7 +16,10 @@ __all__ = [
     "Config",
     "get_size",
     "latex_available",
+    "savefig",
     "set_style",
+    "style",
+    "subplots",
 ]
 
 
