@@ -1,69 +1,88 @@
 # latex-plot-styles
-This project can be used to make plots created with matplotlib nicer. It simplifies the styling options by providing a nice default configuration for theses.
 
-## setup
-`latex-plot-styles` can be installed using pip:
+[![CI](https://github.com/tobiweisss/latex-plot-styles/actions/workflows/ci.yml/badge.svg)](https://github.com/tobiweisss/latex-plot-styles/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/latex-plot-styles)](https://pypi.org/project/latex-plot-styles/)
+[![Python versions](https://img.shields.io/pypi/pyversions/latex-plot-styles)](https://pypi.org/project/latex-plot-styles/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/tobiweisss/latex-plot-styles/blob/main/LICENSE)
+
+**Matplotlib figures that fit your LaTeX document:** the right size, the document's fonts, readable text, and
+colorblind-safe colors, with one line of code.
+
+![A default matplotlib figure scaled into an IEEE column next to the same figure made with latex-plot-styles](https://raw.githubusercontent.com/tobiweisss/latex-plot-styles/main/docs/images/comparison.png)
+
+A default matplotlib figure is 6.4 inches wide. Scaled into a 3.5 inch column, its text shrinks to about 5.5pt and
+its font doesn't match the paper. `latex-plot-styles` creates the figure at the size it is printed at, with
+the document's font and 8pt text.
+
+## Features
+
+- **Presets for common document classes:** IEEE, ACM, Springer LNCS, Elsevier, `article`, `beamer` and a thesis
+  layout, with text dimensions measured in LaTeX
+- **Figure sizes** for one column, both columns, fractions of the width and subplot grids
+- **LaTeX text rendering** with the document's font, and an automatic fallback with a similar font if LaTeX is not
+  installed
+- **Colorblind-safe palettes** (Okabe-Ito, Paul Tol) and optional line styles for grayscale printing
+- **Reproducible output:** regenerated PDF and SVG files are byte-identical, so they don't show up as changes in git
+- Tested on Python 3.10 to 3.15, matplotlib 3.6+, with and without LaTeX
+
+## Installation
+
+```bash
+pip install latex-plot-styles
+# or
+uv add latex-plot-styles
 ```
-pip install git+https://github.com/tobiweisss/latex-plot-styles.git
-```
-Supported versions: Python 3.10 to 3.15, matplotlib >= 3.6, seaborn >= 0.12, pydantic >= 2.0.
 
-> **Note:** Python 3.10 reached its end of life in October 2026. It is still supported and tested here,
-> but support will be dropped in a future release, at the latest once a dependency requires Python 3.11+.
+For text rendered by LaTeX, you also need a LaTeX installation, see [LaTeX](#latex). Without it, plots still work
+with a similar font.
 
-### LaTeX (optional)
-For text rendered by LaTeX (fonts identical to your document) you need a LaTeX installation. On Debian based systems the required packages can be installed using:
-```
-sudo apt install texlive-latex-extra texlive-fonts-recommended cm-super dvipng ghostscript
-```
-The `acm` preset additionally needs the Libertine fonts (`sudo apt install texlive-fonts-extra texlive-plain-generic`, about 2 GB).
-Without LaTeX, plots still work: by default (`use_tex="auto"`) `latex-plot-styles` warns and falls back to matplotlib's
-built-in math rendering with a similar font (e.g. TeX Gyre Pagella or P052 for Palatino, if installed).
-Set `use_tex=True` in your `Config` to require LaTeX (raises an error if it is missing) or `use_tex=False` to never use it.
-Use `lps.latex_available()` to check whether LaTeX was found.
+## Quick start
 
-If saving a figure fails with `latex was not able to process the following string`, your LaTeX installation is
-incomplete (`lps.latex_available()` only checks for the `latex`, `dvipng` and `gs` programs, not for LaTeX packages or fonts).
-Either install the packages listed above or set `use_tex=False` in your `Config`.
-
-## usage
-Instead of configuring the styles and sizes for all your plots you can just do
-```Python
+```python
 import latex_plot_styles as lps
 
 with lps.style("ieee"):
-    fig, ax = lps.subplots()  # sized for one column of the ieee preset
-    ...
-    lps.savefig("your_fig.pdf")
-```
-- `lps.style(...)` applies a style only inside the `with` block and restores all matplotlib settings afterwards.
-  Use `lps.set_style(...)` instead to apply it for the rest of the script.
-- `lps.subplots(nrows, ncols, ...)` works like `plt.subplots`, with the figure size taken from the active style
-  (or the `thesis` preset if none is set). Pass `config=` to use another one, and `fraction`/`span` as for `get_size`.
-- `lps.savefig(path)` saves the current figure with `bbox_inches="tight"` and without creation date, so regenerated
-  PDF and SVG files are byte-identical. With LaTeX (`use_tex`), PDFs still differ between runs because of how
-  matplotlib embeds the LaTeX fonts.
-
-Without arguments, `style()`, `set_style()` and `get_size()` use the `thesis` preset. Use `get_size` directly
-with plain matplotlib:
-```Python
-fig, ax = plt.subplots(1, 1, figsize=lps.get_size("ieee"))
+    fig, ax = lps.subplots()  # one column of an IEEE paper
+    ax.plot([1, 2, 3], [1, 4, 9], label=r"$x^2$")
+    ax.set_xlabel(r"time $t$ in s")
+    ax.legend()
+    lps.savefig("figure.pdf")
 ```
 
-In two-column documents, `get_size` returns the width of one column by default. Use `span="text"` for a figure
-spanning both columns (`figure*`), and `fraction` for a part of the width, e.g. two figures side by side:
-```Python
-lps.get_size("ieee", span="text")  # figure* across both columns
-lps.get_size("ieee", fraction=0.5)  # half a column
-lps.get_size("ieee", subplots=(2, 1))  # two rows of subplots, twice as tall
+```latex
+\includegraphics{figure.pdf}  % no width=..., the figure already has the right size
 ```
 
-## presets
-Dimensions are measured with TeX Live 2025. All presets use 8pt text (10pt for `beamer`), which matches typical caption sizes.
+- `lps.style(...)` applies a style inside the `with` block and restores all matplotlib settings afterwards.
+  `lps.set_style(...)` applies it for the rest of the script instead.
+- `lps.subplots(nrows, ncols, ...)` works like `plt.subplots`, sized for the active style (the `thesis` preset if
+  none is set). `config=` selects another preset.
+- `lps.savefig(path)` saves the current figure with a tight bounding box and without a creation date.
 
-| preset | document class | font |
+## Figure sizes
+
+In two-column documents, figures are one column wide by default. `span="text"` spans both columns (`figure*`),
+`fraction` takes a part of the width, and more rows make the figure taller:
+
+```python
+with lps.style("ieee"):
+    fig, ax = lps.subplots(span="text")  # figure* across both columns
+    fig, ax = lps.subplots(fraction=0.5)  # half a column, e.g. two figures side by side
+    fig, axes = lps.subplots(2, 1)  # two rows of subplots, twice as tall
+```
+
+The height follows the golden ratio and is capped at the text height. To use plain matplotlib instead, get the
+size with `lps.get_size`, which takes the same arguments:
+
+```python
+fig, ax = plt.subplots(figsize=lps.get_size("ieee", span="text"))
+```
+
+## Presets
+
+| Preset | Document class | Font |
 |---|---|---|
-| `thesis` | custom thesis layout (A4, 455pt text width) | Palatino |
+| `thesis` (default) | custom thesis layout (A4, 455pt text width) | Palatino |
 | `article` | `\documentclass[a4paper,10pt]{article}` | Computer Modern |
 | `ieee` | `\documentclass[conference]{IEEEtran}` (two columns) | Times |
 | `acm` | `\documentclass[sigconf]{acmart}` (two columns) | Linux Libertine |
@@ -75,54 +94,113 @@ Dimensions are measured with TeX Live 2025. All presets use 8pt text (10pt for `
 | `elsevier-5p` | `\documentclass[5p]{elsarticle}` (two columns) | Computer Modern |
 | `beamer` | `\documentclass[aspectratio=169]{beamer}` | Computer Modern Sans |
 
-## colors
-Every preset uses seaborn's `deep` palette. `color_palette` also accepts these colorblind-safe palettes, any seaborn
-palette name, or a list of colors:
+Dimensions are measured with TeX Live 2025. All presets use 8pt text (10pt for `beamer`), which matches typical
+caption sizes. All presets are in `lps.PRESETS`.
 
-| Palette | Colors | Source |
-|---|---|---|
-| `okabe-ito` | 8 | [Okabe & Ito](https://jfly.uni-koeln.de/color/) |
-| `tol-bright` | 7 | [Paul Tol](https://sronpersonalpages.nl/~pault/) |
-| `tol-vibrant` | 7 | Paul Tol |
-| `tol-muted` | 9 | Paul Tol |
-| `tol-high-contrast` | 3 | Paul Tol |
+## Colors
 
+All presets use seaborn's `deep` palette by default. `color_palette` also accepts these colorblind-safe palettes,
+any seaborn palette name, or a list of colors:
+
+![The colorblind-safe palettes](https://raw.githubusercontent.com/tobiweisss/latex-plot-styles/main/docs/images/palettes.png)
+
+Sources: [Okabe & Ito](https://jfly.uni-koeln.de/color/), [Paul Tol](https://sronpersonalpages.nl/~pault/).
 With `line_styles=True`, lines also cycle through solid, dashed, dotted, ... styles, so they stay distinguishable
 when printed in grayscale:
-```Python
-lps.set_style(lps.PRESETS["ieee"].model_copy(update={"color_palette": "okabe-ito", "line_styles": True}))
+
+```python
+config = lps.PRESETS["ieee"].model_copy(update={"color_palette": "okabe-ito", "line_styles": True})
+with lps.style(config):
+    ...
 ```
+
 The palettes are available as `lps.PALETTES`, e.g. to color other plot elements consistently.
 
-## configure your own styles
+## Your own document
+
 Change single settings of a preset with `model_copy`, or create a `Config` from scratch. Only `width` and `height`
 (in pt) are required, everything else has defaults:
-```Python
+
+```python
 my_style = lps.PRESETS["ieee"].model_copy(update={"font_size": 9, "legend_fontsize": 7})
 my_doc = lps.Config(width=418.25555, height=595.80026, latex_preamble=r"\usepackage{siunitx}")
 
-lps.set_style(my_doc)
-fig, ax = plt.subplots(figsize=lps.get_size(my_doc))
+with lps.style(my_doc):
+    fig, ax = lps.subplots()
 ```
-To get the dimensions of your own document, add this to its body (after `\maketitle`, as some classes like
-`acmart` only switch to two columns there), compile it and look for the values in the log:
+
+To get the dimensions of your document, add this to its body (after `\maketitle`, as some classes like `acmart`
+only switch to two columns there), compile it and look for the values in the log:
+
 ```latex
 \typeout{textwidth: \the\textwidth, columnwidth: \the\columnwidth, textheight: \the\textheight}
 ```
-Set `column_width` only for two-column documents. `latex_preamble` is added to the LaTeX preamble used for the plot's
-text, e.g. for font packages or `siunitx`; it is ignored without LaTeX.
 
-## development
+Set `column_width` only for two-column documents. `latex_preamble` is added to the LaTeX preamble used for the
+plot's text, e.g. for font packages or `siunitx`; it is ignored without LaTeX.
+
+## LaTeX
+
+LaTeX is optional. With it, the plot's text is typeset by LaTeX in exactly the document's font. On Debian and
+Ubuntu, install:
+
+```bash
+sudo apt install texlive-latex-extra texlive-fonts-recommended cm-super dvipng ghostscript
+```
+
+The `acm` preset additionally needs the Libertine fonts: `sudo apt install texlive-fonts-extra texlive-plain-generic`
+(about 2 GB).
+
+`use_tex` in the `Config` controls whether LaTeX is used:
+
+| `use_tex` | LaTeX installed | LaTeX missing |
+|---|---|---|
+| `"auto"` (default) | uses LaTeX | warns and uses matplotlib's math rendering with a similar font (e.g. TeX Gyre Pagella or P052 for Palatino, if installed) |
+| `True` | uses LaTeX | raises an error |
+| `False` | matplotlib's math rendering | matplotlib's math rendering |
+
+`lps.latex_available()` tells whether LaTeX was found.
+
+**Troubleshooting:** if saving a figure fails with `latex was not able to process the following string`, the LaTeX
+installation is incomplete. `lps.latex_available()` only checks for the `latex`, `dvipng` and `gs` programs, not for
+LaTeX packages or fonts. Either install the packages listed above or set `use_tex=False`.
+
+## Reproducible output
+
+`lps.savefig` writes no creation date into PDF and SVG files and uses fixed SVG element IDs, so saving the same plot
+again gives a byte-identical file. Two exceptions, both caused by matplotlib: EPS files always contain the current
+time, and PDFs rendered with LaTeX (`use_tex`) differ between runs because of how matplotlib embeds the LaTeX fonts.
+
+## Development
+
 ```bash
 uv sync                    # create the environment with all dev tools
 uv run pytest              # run the tests
 uvx pre-commit install     # optional: run ruff on every commit
 ```
-CI additionally runs `ruff`, `ty check`, the tests on Python 3.10 to 3.15, with the lowest supported dependency
-versions and with a real LaTeX installation.
 
-## warning
-This started as a small side project to simplify generating plots for my master's thesis. It is tested in CI on Python 3.10 to 3.15, but the API may still change before version 1.0. Feel free to use and adapt it for your own stuff.
+CI also runs `ruff`, `ty check`, and the tests on Python 3.10 to 3.15, with the lowest supported dependency versions
+and with a real LaTeX installation. The README images are generated with `uv run python docs/generate_images.py`
+(needs LaTeX).
 
-## changelog
-See [CHANGELOG.md](https://github.com/tobiweisss/latex-plot-styles/blob/main/CHANGELOG.md).
+## Status
+
+This started as a small side project for my master's thesis. It is tested in CI, but the API may still change before
+version 1.0. Python 3.10 reached its end of life in October 2026; it is still supported, but support will be dropped
+in a future release. See the [changelog](https://github.com/tobiweisss/latex-plot-styles/blob/main/CHANGELOG.md) for
+changes between versions.
+
+Bug reports and suggestions are welcome as [GitHub issues](https://github.com/tobiweisss/latex-plot-styles/issues).
+Bug fixes, new features and presets for further document classes are welcome as pull requests.
+
+## Acknowledgements
+
+- The idea for this package and its figure size calculation come from Dr. Jack Walton's blog post
+  [Plot publication-quality figures with matplotlib and LaTeX](https://jwalton.info/Embed-Publication-Matplotlib-Latex/).
+- The colorblind-safe palettes are by [Masataka Okabe and Kei Ito](https://jfly.uni-koeln.de/color/) and
+  [Paul Tol](https://sronpersonalpages.nl/~pault/).
+- Built on [matplotlib](https://matplotlib.org/) and [seaborn](https://seaborn.pydata.org/).
+
+## License
+
+[MIT](https://github.com/tobiweisss/latex-plot-styles/blob/main/LICENSE)
