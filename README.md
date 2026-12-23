@@ -183,6 +183,12 @@ CI also runs `ruff`, `ty check`, and the tests on Python 3.10 to 3.15, with the 
 and with a real LaTeX installation. The README images are generated with `uv run python docs/generate_images.py`
 (needs LaTeX).
 
+**Releasing** works through pull requests: bump the version with `uv version --bump minor` (or `patch`/`major`)
+and rename the `Unreleased` section in `CHANGELOG.md` to the new version. CI checks that the version is not on PyPI
+yet and has a changelog section. Merging the pull request publishes the version to PyPI, tags it and creates a
+GitHub release (`.github/workflows/release.yml`). Running that workflow manually publishes the current version to
+TestPyPI instead.
+
 ## Status
 
 This started as a small side project for my master's thesis. It is tested in CI, but the API may still change before
