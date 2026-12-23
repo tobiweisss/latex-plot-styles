@@ -64,6 +64,25 @@ Dimensions are measured with TeX Live 2025. All presets use 8pt text (10pt for `
 | `elsevier-5p` | `\documentclass[5p]{elsarticle}` (two columns) | Computer Modern |
 | `beamer` | `\documentclass[aspectratio=169]{beamer}` | Computer Modern Sans |
 
+## colors
+Every preset uses seaborn's `deep` palette. `color_palette` also accepts these colorblind-safe palettes, any seaborn
+palette name, or a list of colors:
+
+| Palette | Colors | Source |
+|---|---|---|
+| `okabe-ito` | 8 | [Okabe & Ito](https://jfly.uni-koeln.de/color/) |
+| `tol-bright` | 7 | [Paul Tol](https://sronpersonalpages.nl/~pault/) |
+| `tol-vibrant` | 7 | Paul Tol |
+| `tol-muted` | 9 | Paul Tol |
+| `tol-high-contrast` | 3 | Paul Tol |
+
+With `line_styles=True`, lines also cycle through solid, dashed, dotted, ... styles, so they stay distinguishable
+when printed in grayscale:
+```Python
+lps.set_style(lps.PRESETS["ieee"].model_copy(update={"color_palette": "okabe-ito", "line_styles": True}))
+```
+The palettes are available as `lps.PALETTES`, e.g. to color other plot elements consistently.
+
 ## configure your own styles
 Change single settings of a preset with `model_copy`, or create a `Config` from scratch. Only `width` and `height`
 (in pt) are required, everything else has defaults:
@@ -98,6 +117,7 @@ This started as a small side project to simplify generating plots for my master'
 - `Config`: new `column_width` and `latex_preamble` fields, all fields except `width` and `height` have defaults
 - fallback without LaTeX: fix crash for sans-serif fonts, Computer Modern fonts render with matching math
 - `THESIS_CONFIG` is deprecated, use `PRESETS["thesis"]` or `"thesis"` instead
+- colorblind-safe palettes (`okabe-ito`, `tol-bright`, `tol-vibrant`, `tol-muted`, `tol-high-contrast`) and `line_styles=True` for grayscale-friendly plots
 
 0.1.2 change default colors to seaborn dark<br>
 0.1.1 fix typo in package name<br>

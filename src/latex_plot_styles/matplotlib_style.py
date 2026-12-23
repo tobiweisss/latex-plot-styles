@@ -1,13 +1,19 @@
 """Apply a configuration to matplotlib and seaborn."""
 
 import warnings
+from typing import TYPE_CHECKING
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import seaborn as sns
+from matplotlib.rcsetup import cycler
 
 from .configs import Config, resolve_config
 from .latex import latex_available, missing_latex_executables
+from .palettes import LINE_STYLES, PALETTES
+
+if TYPE_CHECKING:
+    from cycler import Cycler  # installed with matplotlib
 
 # Metric-compatible clones of common LaTeX fonts, tried in order when rendering without LaTeX.
 FONT_ALTERNATIVES: dict[str, list[str]] = {
@@ -115,5 +121,16 @@ def set_style(
     }
     plt.style.use(config.stylesheet_name)
     plt.style.use(tex_fonts)
-    colors = sns.color_palette(config.color_palette)
-    sns.set_palette(colors)
+    plt.rcParams["axes.prop_cycle"] = _prop_cycle(config)
+
+
+def _prop_cycle(config: Config) -> "Cycler":
+    palette = config.color_palette
+    if isinstance(palette, str) and palette in PALETTES:
+        colors = list(PALETTES[palette])
+    else:
+        colors = sns.color_palette(palette).as_hex()
+    cycle = cycler(color=colors)
+    if config.line_styles:
+        cycle += cycler(linestyle=[LINE_STYLES[i % len(LINE_STYLES)] for i in range(len(colors))])
+    return cycle

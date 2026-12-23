@@ -175,3 +175,6 @@ cython_debug/
 
 # uv
 .python-version
+
+# test notebooks
+*.ipynb
