@@ -15,6 +15,7 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -24,6 +25,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -38,22 +40,29 @@ jobs:
   test-latex:
     name: test (with LaTeX)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       LPS_REQUIRE_LATEX: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - run: |
-          sudo apt-get update
-          # texlive-fonts-extra and texlive-plain-generic are only needed for the acm preset (Libertine fonts)
-          sudo apt-get install -y --no-install-recommends \
-            texlive-latex-extra texlive-fonts-recommended cm-super dvipng ghostscript \
-            texlive-fonts-extra texlive-plain-generic
+      # Minimal TeX Live from CTAN, cached between runs (bump cache_version to force a fresh install).
+      # libertine, newtx, fontaxes and kastrup are only needed for the acm preset, sansmath for beamer.
+      # If a LaTeX test fails with "File `X' not found", add the package providing X
+      # (find it with `tlmgr search --global --file /X`).
+      - uses: zauguin/install-texlive@v4
+        with:
+          packages: >-
+            collection-latex collection-latexrecommended collection-fontsrecommended
+            dvipng type1cm cm-super underscore sansmath
+            libertine newtx fontaxes kastrup
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ghostscript
       - run: uv run --locked pytest -v
 
   test-lowest:
     name: test (lowest supported versions)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
@@ -67,6 +76,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
