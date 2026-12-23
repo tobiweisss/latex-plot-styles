@@ -190,6 +190,14 @@ version 1.0. Python 3.10 reached its end of life in October 2026; it is still su
 in a future release. See the [changelog](https://github.com/tobiweisss/latex-plot-styles/blob/main/CHANGELOG.md) for
 changes between versions.
 
+## Acknowledgements
+
+- The idea for this package and its figure size calculation come from Dr. Jack Walton's blog post
+  [Plot publication-quality figures with matplotlib and LaTeX](https://jwalton.info/Embed-Publication-Matplotlib-Latex/).
+- The colorblind-safe palettes are by [Masataka Okabe and Kei Ito](https://jfly.uni-koeln.de/color/) and
+  [Paul Tol](https://sronpersonalpages.nl/~pault/).
+- Built on [matplotlib](https://matplotlib.org/) and [seaborn](https://seaborn.pydata.org/).
+
 ## License
 
 [MIT](https://github.com/tobiweisss/latex-plot-styles/blob/main/LICENSE)
