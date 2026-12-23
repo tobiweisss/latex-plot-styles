@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/);
 before 1.0, minor versions may contain breaking changes.
 
-## Unreleased
+## 0.2.0
 
 - `use_tex="auto"` is the new default: uses LaTeX if installed, otherwise warns and falls back to matplotlib's math rendering (`use_tex=True` now raises an error if LaTeX is missing)
 - new `lps.latex_available()`

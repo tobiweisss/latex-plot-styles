@@ -1,0 +1,114 @@
+name: Release
+
+# A merge to main that changes the version in pyproject.toml is a release: if the tag v<version> does not exist yet,
+# the package is built, tested, published to PyPI, and tagged with a GitHub release.
+# Run manually (workflow_dispatch) to publish the current version to TestPyPI as a dry run.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Separate groups, so a TestPyPI dry run is not queued behind a PyPI release waiting for approval.
+concurrency:
+  group: release-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - id: version
+        run: |
+          version=$(uv version --short)
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          if git ls-remote --exit-code --tags origin "refs/tags/v${version}" > /dev/null; then
+            echo "v${version} is already released"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "v${version} is not released yet"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: .github/scripts/changelog-section.sh "${{ needs.check.outputs.version }}"
+      - run: uv build
+      # Test the built wheel instead of the source tree.
+      - run: uv run --isolated --no-project --with "$(ls dist/*.whl)" --with pytest pytest -q
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/latex-plot-styles/
+    permissions:
+      id-token: write
+    steps:
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - run: >-
+          uv publish --trusted-publishing always
+          --publish-url https://test.pypi.org/legacy/ --check-url https://test.pypi.org/simple/
+
+  pypi:
+    needs: [check, build]
+    if: github.event_name == 'push' && needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/latex-plot-styles/${{ needs.check.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      # --check-url skips files that are already on PyPI, so a failed run can simply be re-run.
+      - run: uv publish --trusted-publishing always --check-url https://pypi.org/simple/
+
+  github-release:
+    needs: [check, pypi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          .github/scripts/changelog-section.sh "$VERSION" > notes.md
+          gh release create "v${VERSION}" dist/* --target "$GITHUB_SHA" --title "v${VERSION}" --notes-file notes.md
