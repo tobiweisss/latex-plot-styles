@@ -58,7 +58,7 @@ with lps.style("ieee"):
   so matplotlib settings changed before are discarded: make your own tweaks after `set_style` or inside the block.
 - `lps.subplots(nrows, ncols, ...)` works like `plt.subplots`, sized for the active style (the `thesis` preset if
   none is set). `config=` selects another preset.
-- `lps.savefig(path)` saves the current figure with a tight bounding box and without a creation date.
+- `lps.savefig(path)` saves the current figure at exactly that size and without a creation date.
 
 To use the settings with your own matplotlib code, `lps.rc_params(...)` returns them as a dict:
 
@@ -89,6 +89,13 @@ fig, axes = plt.subplots(2, 1, figsize=lps.get_size("ieee", nrows=2))
 
 If you only know a width in pt, pass it directly: `lps.get_size(width=400)`. The config, `span` and the height limit
 are then ignored.
+
+Figures created while a style is active use matplotlib's
+[constrained layout](https://matplotlib.org/stable/users/explain/axes/constrainedlayout_guide.html), which fits
+all labels into the figure, so `lps.savefig` writes files of exactly this size. Figures without a layout engine are
+cropped to their content instead (`bbox_inches="tight"`), so their size depends on the labels. That is the case for
+figures created outside a style or with `layout="none"`, and after `fig.tight_layout()`. To position subplots
+yourself with `fig.subplots_adjust`, which constrained layout ignores, create the figure with `layout="none"`.
 
 ## Presets
 

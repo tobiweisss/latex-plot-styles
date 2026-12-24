@@ -1,5 +1,9 @@
+import re
+import warnings
+
 import matplotlib.pyplot as plt
 import pytest
+from matplotlib.layout_engine import ConstrainedLayoutEngine
 
 import latex_plot_styles as lps
 
@@ -74,3 +78,77 @@ def test_savefig_bbox_inches_can_be_overridden(tmp_path):
     height, width = plt.imread(tmp_path / "full.png").shape[:2]
     assert (width, height) == pytest.approx(tuple(fig.get_size_inches() * 50), abs=1)
     assert plt.imread(tmp_path / "tight.png").shape[:2] != (height, width)
+
+
+# --- exact size: saved figures have the size of get_size ---
+
+
+def pdf_size_inches(path):
+    """Return the page size of a one-page PDF in inches."""
+    match = re.search(rb"/MediaBox \[([^\]]+)\]", path.read_bytes())
+    assert match is not None
+    box = match.group(1).split()
+    return (float(box[2]) - float(box[0])) / 72, (float(box[3]) - float(box[1])) / 72
+
+
+def labeled_plot(nrows=1, ncols=1, **kwargs):
+    fig, _ = lps.subplots(nrows, ncols, **kwargs)
+    for ax in fig.axes:
+        ax.plot([0, 10_000], [0, 100_000])
+        ax.set(xlabel=r"time $t$ in s", ylabel="packets", title="title")
+    return fig
+
+
+def test_style_uses_constrained_layout():
+    rc = lps.rc_params(NO_TEX)
+    assert rc["figure.constrained_layout.use"] is True
+    assert 0 < rc["figure.constrained_layout.w_pad"] == rc["figure.constrained_layout.h_pad"] <= 2 * INCHES_PER_PT
+
+
+@pytest.mark.parametrize(("nrows", "ncols", "span"), [(1, 1, "column"), (1, 1, "text"), (2, 2, "column")])
+def test_savefig_keeps_exact_size(tmp_path, nrows, ncols, span):
+    with lps.style(NO_TEX):
+        fig = labeled_plot(nrows, ncols, span=span)
+        lps.savefig(tmp_path / "plot.pdf", fig)
+    expected = lps.get_size(NO_TEX, nrows=nrows, ncols=ncols, span=span)
+    assert pdf_size_inches(tmp_path / "plot.pdf") == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(("nrows", "ncols"), [(1, 1), (2, 2)])
+def test_constrained_layout_does_not_clip_labels(nrows, ncols):
+    with lps.style(NO_TEX):
+        fig = labeled_plot(nrows, ncols)
+        fig.canvas.draw()
+        content = fig.get_tightbbox()
+    width, height = fig.get_size_inches()
+    assert content.x0 >= 0
+    assert content.y0 >= 0
+    assert content.x1 <= width
+    assert content.y1 <= height
+
+
+def test_savefig_ignores_tight_bbox_from_matplotlibrc(tmp_path):
+    with lps.style(NO_TEX):
+        plt.rcParams["savefig.bbox"] = "tight"
+        fig = labeled_plot()
+        lps.savefig(tmp_path / "plot.pdf", fig)
+    assert pdf_size_inches(tmp_path / "plot.pdf") == pytest.approx(tuple(fig.get_size_inches()))
+
+
+@pytest.mark.parametrize(
+    "make_figure",
+    [
+        pytest.param(lambda: plt.subplots(figsize=lps.get_size(NO_TEX), layout="none")[0], id="layout-none"),
+        pytest.param(lambda: plt.figure(figsize=lps.get_size(NO_TEX), layout="none"), id="figure-layout-none"),
+        pytest.param(lambda: labeled_plot().tight_layout() or plt.gcf(), id="tight_layout"),
+    ],
+)
+def test_savefig_crops_figures_without_layout_engine(tmp_path, make_figure):
+    with lps.style(NO_TEX), warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # tight_layout() on a constrained layout figure warns
+        fig = make_figure()
+        if isinstance(fig.get_layout_engine(), ConstrainedLayoutEngine):
+            pytest.skip("this matplotlib version keeps constrained layout after tight_layout()")
+        fig.gca().set_ylabel("packets")
+        lps.savefig(tmp_path / "plot.pdf", fig)
+    assert pdf_size_inches(tmp_path / "plot.pdf") != pytest.approx(tuple(fig.get_size_inches()))

@@ -38,6 +38,10 @@ NOT_STYLE_SETTINGS = frozenset(
     }
 )
 
+# Margin around constrained layout figures: near 0, so the axes fill the figure size, but enough that text at the
+# edge is not clipped. In inches, like matplotlib's setting.
+LAYOUT_PAD = 1 / 72.27  # 1pt
+
 # The Active Config: the Config applied last, one per process like matplotlib's rcParams.
 _active_config: Config | None = None
 
@@ -145,6 +149,11 @@ def rc_params(config: Config | str = DEFAULT_PRESET, *, use_tex: bool | None = N
         "xtick.labelsize": config.xtick_labelsize,
         "ytick.labelsize": config.ytick_labelsize,
         "axes.prop_cycle": _prop_cycle(config),
+        # Constrained layout fits labels inside the figure size, so saved figures have exactly the size of
+        # get_size and savefig does not need to crop them.
+        "figure.constrained_layout.use": True,
+        "figure.constrained_layout.w_pad": LAYOUT_PAD,
+        "figure.constrained_layout.h_pad": LAYOUT_PAD,
     }
     # Validate like matplotlib does, so values have the form rcParams stores (e.g. "serif" -> ["serif"]).
     return dict(mpl.RcParams(settings).items())

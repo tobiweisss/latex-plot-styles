@@ -7,6 +7,7 @@ from typing import Any, Literal
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
+from matplotlib.layout_engine import PlaceHolderLayoutEngine
 
 from .configs import Config
 from .figure_size import get_size
@@ -53,7 +54,12 @@ def subplots(
 
 
 def savefig(path: str | PathLike[str], fig: Figure | None = None, **kwargs: Any) -> None:  # noqa: ANN401
-    """Save a figure with a tight bounding box and without creation date, so the output is reproducible.
+    r"""Save a figure at its exact size and without creation date, so the output is reproducible.
+
+    Figures created inside a :func:`style` use constrained layout, which fits all labels inside the figure size,
+    so the saved file has exactly the size of :func:`get_size` and needs no ``width=`` in ``\includegraphics``.
+    Figures without a layout engine (created outside a style, with ``layout="none"``, or after
+    ``fig.tight_layout()``) are saved with a tight bounding box instead, so their labels are not cut off.
 
     Without LaTeX, saving the same plot twice gives byte-identical PDF and SVG files, so regenerated plots do not
     show up as changes in version control. PDFs rendered with LaTeX (``use_tex``) still differ between runs, because
@@ -70,10 +76,16 @@ def savefig(path: str | PathLike[str], fig: Figure | None = None, **kwargs: Any)
     """
     fig = fig if fig is not None else plt.gcf()
     fmt = (kwargs.get("format") or Path(path).suffix.lstrip(".") or mpl.rcParams["savefig.format"]).lower()
-    kwargs.setdefault("bbox_inches", "tight")
+    # SVG element ids are random unless a salt is set.
+    # matplotlib's type hints only accept literal rcParams keys.
+    settings: dict[Any, Any] = {"svg.hashsalt": mpl.rcParams["svg.hashsalt"] or "latex-plot-styles"}
+    if "bbox_inches" not in kwargs:
+        # Without a layout engine, labels may stick out of the figure: crop to the content instead. "standard"
+        # keeps the exact size, even if the user's matplotlibrc sets savefig.bbox to "tight".
+        engine = fig.get_layout_engine()
+        no_layout = engine is None or isinstance(engine, PlaceHolderLayoutEngine)
+        settings["savefig.bbox"] = "tight" if no_layout else "standard"
     if fmt in _DATE_METADATA:
         kwargs["metadata"] = {_DATE_METADATA[fmt]: None, **(kwargs.get("metadata") or {})}
-    # SVG element ids are random unless a salt is set.
-    salt = mpl.rcParams["svg.hashsalt"] or "latex-plot-styles"
-    with mpl.rc_context({"svg.hashsalt": salt}):
+    with mpl.rc_context(settings):
         fig.savefig(path, **kwargs)
