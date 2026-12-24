@@ -18,7 +18,8 @@ the document's font and 8pt text.
 
 - **Presets for common document classes:** IEEE, ACM, Springer LNCS, Elsevier, `article`, `beamer` and a thesis
   layout, with text dimensions measured in LaTeX
-- **Figure sizes** for one column, both columns, fractions of the width and subplot grids
+- **Figure sizes** for one column, both columns, fractions of the width, subplot grids and any aspect ratio, saved
+  at exactly that size
 - **LaTeX text rendering** with the document's font, and an automatic fallback with a similar font if LaTeX is not
   installed
 - **Colorblind-safe palettes** (Okabe-Ito, Paul Tol) and optional line styles for grayscale printing
@@ -95,8 +96,9 @@ with lps.style("ieee"):
 To use plain matplotlib instead, get the size with `lps.get_size`, which takes the same arguments:
 
 ```python
-fig, ax = plt.subplots(figsize=lps.get_size("ieee", span="text"))
-fig, axes = plt.subplots(2, 1, figsize=lps.get_size("ieee", nrows=2))
+# layout="constrained" keeps the exact size outside a style, too
+fig, ax = plt.subplots(figsize=lps.get_size("ieee", span="text"), layout="constrained")
+fig, axes = plt.subplots(2, 1, figsize=lps.get_size("ieee", nrows=2), layout="constrained")
 ```
 
 If you only know a width in pt, pass it directly: `lps.get_size(width=400)`. The config, `span` and the height limit

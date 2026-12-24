@@ -1,7 +1,7 @@
 [project]
 name = "latex_plot_styles"
 version = "0.4.0"
-description = "A simple helper package to adjust matplotlib plots to fit in LaTeX documents"
+description = "Matplotlib figures that fit your LaTeX document: size, fonts and colorblind-safe colors"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
