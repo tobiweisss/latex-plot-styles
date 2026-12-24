@@ -11,6 +11,8 @@ before 1.0, minor versions may contain breaking changes.
 - new `lps.rc_params(config)`: the complete matplotlib settings of a config as a dict, e.g. for `mpl.rc_context`
 - the config used by `lps.subplots` is now shared across threads, like matplotlib's own settings
 - the warning when LaTeX is missing now points at your own code instead of the package
+- `lps.latex_available()` is no longer cached, so installing LaTeX during a session is picked up right away
+  (`latex_available.cache_clear()` no longer exists)
 
 ## 0.2.0
 

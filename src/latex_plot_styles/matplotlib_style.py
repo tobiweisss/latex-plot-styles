@@ -1,7 +1,5 @@
 """The style module: turn a Config into matplotlib settings and apply them."""
 
-import sys
-import warnings
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
@@ -12,7 +10,7 @@ import seaborn as sns
 from matplotlib.rcsetup import cycler
 
 from .configs import DEFAULT_PRESET, Config, resolve_config
-from .latex import latex_available, missing_latex_executables
+from .latex import resolve_use_tex
 from .palettes import LINE_STYLES, PALETTES
 
 if TYPE_CHECKING:
@@ -67,42 +65,6 @@ FONT_ALTERNATIVES: dict[str, list[str]] = {
     "Computer Modern Roman": ["CMU Serif", "Latin Modern Roman", "cmr10"],
     "Computer Modern Sans Serif": ["CMU Sans Serif", "Latin Modern Sans"],
 }
-
-
-def _warn_outside_package(message: str) -> None:
-    """Warn with the location of the first caller outside this package, e.g. the user's ``set_style`` call."""
-    frame = sys._getframe(1)
-    level = 2
-    while frame.f_back is not None and frame.f_globals.get("__name__", "").startswith(
-        ("latex_plot_styles", "contextlib")
-    ):
-        frame = frame.f_back
-        level += 1
-    warnings.warn(message, stacklevel=level)
-
-
-def _resolve_use_tex(use_tex: bool | str) -> bool:
-    """Decide whether to render text with LaTeX.
-
-    Warns when ``"auto"`` falls back to mathtext and raises when ``True`` is requested without LaTeX.
-    """
-    if use_tex is False:
-        return False
-    if latex_available():
-        return True
-    missing = ", ".join(missing_latex_executables())
-    if use_tex is True:
-        raise RuntimeError(
-            f"use_tex=True requires a LaTeX installation, but these executables were not found: {missing}. "
-            "Install LaTeX (e.g. "
-            '"sudo apt install texlive-latex-extra texlive-fonts-recommended cm-super dvipng ghostscript") '
-            "or set use_tex=False to use matplotlib's mathtext instead."
-        )
-    _warn_outside_package(
-        f"LaTeX not found (missing: {missing}). Falling back to matplotlib's mathtext. "
-        "Plots will look similar, but fonts may differ slightly from your LaTeX document."
-    )
-    return False
 
 
 def _font_rcparams(config: Config, use_tex: bool) -> dict[str, object]:
@@ -170,7 +132,7 @@ def rc_params(config: Config | str = DEFAULT_PRESET, *, use_tex: bool | None = N
         If ``config.use_tex`` is ``"auto"`` and LaTeX is not installed.
     """
     config = resolve_config(config)
-    tex = _resolve_use_tex(config.use_tex) if use_tex is None else use_tex
+    tex = resolve_use_tex(config.use_tex) if use_tex is None else use_tex
     settings = {
         **_base_settings(config.stylesheet_name),
         "text.usetex": tex,

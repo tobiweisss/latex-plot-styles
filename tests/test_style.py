@@ -108,17 +108,6 @@ def test_fallback_warning_points_at_caller(no_latex, apply):
     assert record[0].filename == __file__
 
 
-def test_use_tex_true_without_latex_raises(no_latex):
-    with pytest.raises(RuntimeError, match="requires a LaTeX installation"):
-        lps.rc_params(TEX)
-
-
-def test_use_tex_false_does_not_warn(no_latex):
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        lps.rc_params(NO_TEX)
-
-
 # --- set_style and style: applying a Config ---
 
 
