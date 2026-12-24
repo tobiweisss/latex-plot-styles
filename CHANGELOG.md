@@ -13,6 +13,8 @@ before 1.0, minor versions may contain breaking changes.
 - the warning when LaTeX is missing now points at your own code instead of the package
 - `lps.latex_available()` is no longer cached, so installing LaTeX during a session is picked up right away
   (`latex_available.cache_clear()` no longer exists)
+- `get_size` takes `nrows`/`ncols` like `lps.subplots`; `subplots=(rows, cols)` is deprecated and will be removed
+  in 1.0
 
 ## 0.2.0
 

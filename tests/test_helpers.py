@@ -18,7 +18,7 @@ def test_subplots_passes_size_options_and_kwargs():
         fig, axes = lps.subplots(2, 3, span="text", fraction=0.5, sharex=True)
     assert axes.shape == (2, 3)
     assert tuple(fig.get_size_inches()) == pytest.approx(
-        lps.get_size(NO_TEX, fraction=0.5, subplots=(2, 3), span="text")
+        lps.get_size(NO_TEX, fraction=0.5, nrows=2, ncols=3, span="text")
     )
     assert axes[0, 0].get_shared_x_axes().joined(axes[0, 0], axes[1, 2])
 

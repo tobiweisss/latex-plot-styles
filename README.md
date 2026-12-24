@@ -84,7 +84,11 @@ size with `lps.get_size`, which takes the same arguments:
 
 ```python
 fig, ax = plt.subplots(figsize=lps.get_size("ieee", span="text"))
+fig, axes = plt.subplots(2, 1, figsize=lps.get_size("ieee", nrows=2))
 ```
+
+If you only know a width in pt, pass it directly: `lps.get_size(width=400)`. The config, `span` and the height limit
+are then ignored.
 
 ## Presets
 

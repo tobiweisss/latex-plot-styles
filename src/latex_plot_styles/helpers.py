@@ -47,7 +47,7 @@ def subplots(
         The figure and the axes, as returned by ``plt.subplots``.
     """
     figsize = get_size(
-        config if config is not None else active_config(), fraction=fraction, subplots=(nrows, ncols), span=span
+        config if config is not None else active_config(), fraction=fraction, nrows=nrows, ncols=ncols, span=span
     )
     return plt.subplots(nrows, ncols, figsize=figsize, **kwargs)
 
