@@ -1,9 +1,9 @@
 """The LaTeX module: detect a LaTeX installation usable by matplotlib and decide whether to use it."""
 
 import shutil
-import sys
-import warnings
 from typing import Literal
+
+from .utils import _warn_outside_package
 
 # Executables matplotlib needs for ``text.usetex``: latex for typesetting, dvipng for raster
 # output (PNG) and Ghostscript for PostScript output.
@@ -26,18 +26,6 @@ def latex_available() -> bool:
     Checked on every call, so installing LaTeX during a session is picked up immediately.
     """
     return not missing_latex_executables()
-
-
-def _warn_outside_package(message: str) -> None:
-    """Warn with the location of the first caller outside this package, e.g. the user's ``set_style`` call."""
-    frame = sys._getframe(1)
-    level = 2
-    while frame.f_back is not None and frame.f_globals.get("__name__", "").startswith(
-        ("latex_plot_styles", "contextlib")
-    ):
-        frame = frame.f_back
-        level += 1
-    warnings.warn(message, stacklevel=level)
 
 
 def resolve_use_tex(use_tex: bool | Literal["auto"]) -> bool:

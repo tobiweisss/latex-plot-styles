@@ -4,7 +4,7 @@ import warnings
 from typing import Literal
 
 from .configs import DEFAULT_PRESET, Config, resolve_config
-from .latex import _warn_outside_package
+from .utils import _warn_outside_package
 
 # Height/width of the golden ratio, the default aspect of a subplot: https://disq.us/p/2940ij3
 GOLDEN_RATIO = (5**0.5 - 1) / 2
