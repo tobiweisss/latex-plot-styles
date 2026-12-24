@@ -3,19 +3,19 @@
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/);
 before 1.0, minor versions may contain breaking changes.
 
-## Unreleased
-
-- new `aspect` argument for `lps.subplots` and `get_size`: height/width of each subplot, e.g. `aspect=1` for square
-  or `aspect=0.3` for wide figures (default: golden ratio, as before)
-- `get_size` and `lps.subplots` warn when the height is capped at the text height
-
-## 0.3.0
+## 0.4.0
 
 - **Breaking:** figures keep exactly the size of `get_size`. Styles turn on matplotlib's constrained layout, which
   fits the labels into the figure, and `lps.savefig` no longer crops figures that have a layout engine. Before,
   the tight bounding box made the saved width depend on the labels, so figures could be wider than the column.
   `fig.subplots_adjust` is ignored under constrained layout: create the figure with `layout="none"` to keep using
   it. Figures without a layout engine are still cropped.
+- new `aspect` argument for `lps.subplots` and `get_size`: height/width of each subplot, e.g. `aspect=1` for square
+  or `aspect=0.3` for wide figures (default: golden ratio, as before)
+- `get_size` and `lps.subplots` warn when the height is capped at the text height
+
+## 0.3.0
+
 - **Breaking:** `set_style` and `lps.style` now start from your matplotlibrc defaults, so matplotlib settings changed
   before are discarded instead of kept. Switching between configs no longer leaves settings behind, even with
   different style sheets. Make your own tweaks after `set_style` or inside the `with` block.
