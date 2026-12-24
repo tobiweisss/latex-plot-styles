@@ -77,10 +77,22 @@ with lps.style("ieee"):
     fig, ax = lps.subplots(span="text")  # figure* across both columns
     fig, ax = lps.subplots(fraction=0.5)  # half a column, e.g. two figures side by side
     fig, axes = lps.subplots(2, 1)  # two rows of subplots, twice as tall
+    fig, ax = lps.subplots(aspect=0.3)  # wide, e.g. a time series
 ```
 
-The height follows the golden ratio and is capped at the text height. To use plain matplotlib instead, get the
-size with `lps.get_size`, which takes the same arguments:
+Each subplot is shaped by the golden ratio (height = 0.618 × width) unless you pass another `aspect`. The height is
+capped at the text height, with a warning, as the subplots then get flatter than requested. `aspect` shapes the
+figure, not the axes, as labels take part of the space. For exactly square axes, e.g. a heatmap or a confusion
+matrix, also fix the axes' shape:
+
+```python
+with lps.style("ieee"):
+    fig, ax = lps.subplots(aspect=1)
+    ax.imshow(confusion_matrix)
+    ax.set_box_aspect(1)
+```
+
+To use plain matplotlib instead, get the size with `lps.get_size`, which takes the same arguments:
 
 ```python
 fig, ax = plt.subplots(figsize=lps.get_size("ieee", span="text"))

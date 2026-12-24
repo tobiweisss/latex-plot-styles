@@ -3,6 +3,12 @@
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/);
 before 1.0, minor versions may contain breaking changes.
 
+## Unreleased
+
+- new `aspect` argument for `lps.subplots` and `get_size`: height/width of each subplot, e.g. `aspect=1` for square
+  or `aspect=0.3` for wide figures (default: golden ratio, as before)
+- `get_size` and `lps.subplots` warn when the height is capped at the text height
+
 ## 0.3.0
 
 - **Breaking:** figures keep exactly the size of `get_size`. Styles turn on matplotlib's constrained layout, which

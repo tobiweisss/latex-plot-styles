@@ -27,6 +27,25 @@ def test_subplots_passes_size_options_and_kwargs():
     assert axes[0, 0].get_shared_x_axes().joined(axes[0, 0], axes[1, 2])
 
 
+def test_subplots_passes_aspect():
+    fig, _ = lps.subplots(config=NO_TEX, aspect=1)
+    width, height = fig.get_size_inches()
+    assert height == pytest.approx(width)
+
+
+def test_box_aspect_gives_square_axes_with_constrained_layout():
+    # The README recommends this for heatmaps: aspect shapes the figure, set_box_aspect the axes.
+    with lps.style(NO_TEX):
+        fig, ax = lps.subplots(aspect=1)
+        ax.imshow([[0, 1], [1, 0]])
+        ax.set(xlabel="predicted", ylabel="true")
+        ax.set_box_aspect(1)
+        fig.canvas.draw()
+    box = ax.get_position()
+    width, height = fig.get_size_inches()
+    assert box.width * width == pytest.approx(box.height * height)
+
+
 def plot(config=NO_TEX):
     fig, ax = lps.subplots(config=config)
     ax.plot([0, 1], [0, 1], label="line")
