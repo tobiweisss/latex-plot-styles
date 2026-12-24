@@ -5,6 +5,11 @@ before 1.0, minor versions may contain breaking changes.
 
 ## Unreleased
 
+- **Breaking:** figures keep exactly the size of `get_size`. Styles turn on matplotlib's constrained layout, which
+  fits the labels into the figure, and `lps.savefig` no longer crops figures that have a layout engine. Before,
+  the tight bounding box made the saved width depend on the labels, so figures could be wider than the column.
+  `fig.subplots_adjust` is ignored under constrained layout: create the figure with `layout="none"` to keep using
+  it. Figures without a layout engine are still cropped.
 - **Breaking:** `set_style` and `lps.style` now start from your matplotlibrc defaults, so matplotlib settings changed
   before are discarded instead of kept. Switching between configs no longer leaves settings behind, even with
   different style sheets. Make your own tweaks after `set_style` or inside the `with` block.

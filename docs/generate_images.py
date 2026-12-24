@@ -41,13 +41,12 @@ def comparison() -> None:
     with lps.style(lps.PRESETS["ieee"].model_copy(update={"use_tex": True})):
         fig, ax = lps.subplots()
         example_plot(ax)
-        fig.tight_layout()
         fig.savefig(OUT / "_lps.png", dpi=DPI)
         plt.close(fig)
     images.append((r'with \texttt{lps.style("ieee")}', OUT / "_lps.png"))
 
     with lps.style(lps.PRESETS["article"].model_copy(update={"use_tex": True, "font_size": 10})):
-        fig, axes = plt.subplots(1, 2, figsize=(7.5, 2.9), dpi=DPI / 2)
+        fig, axes = plt.subplots(1, 2, figsize=(7.5, 2.9), dpi=DPI / 2, layout="tight")
         for ax, (title, path) in zip(axes, images, strict=True):
             ax.imshow(plt.imread(path))
             ax.set_anchor("N")  # top-align both images, so the titles line up
@@ -56,7 +55,6 @@ def comparison() -> None:
             ax.set_yticks([])
             for spine in ax.spines.values():
                 spine.set_edgecolor("0.8")
-        fig.tight_layout()
         fig.savefig(OUT / "comparison.png", metadata=PNG_METADATA)
         plt.close(fig)
     for _, path in images:
@@ -66,7 +64,7 @@ def comparison() -> None:
 def palettes() -> None:
     """Swatches and line styles of all palettes."""
     with lps.style(lps.PRESETS["article"].model_copy(update={"use_tex": True})):
-        fig, ax = plt.subplots(figsize=(6, 0.42 * len(lps.PALETTES)))
+        fig, ax = plt.subplots(figsize=(6, 0.42 * len(lps.PALETTES)), layout="none")
         for row, (name, colors) in enumerate(lps.PALETTES.items()):
             y = len(lps.PALETTES) - 1 - row
             for i, color in enumerate(colors):
