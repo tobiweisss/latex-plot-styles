@@ -2,11 +2,11 @@
 
 from typing import Literal
 
-from .configs import Config, resolve_config
+from .configs import DEFAULT_PRESET, Config, resolve_config
 
 
 def get_size(
-    config: Config | str | None = "thesis",
+    config: Config | str | None = DEFAULT_PRESET,
     width: float | None = None,
     fraction: float = 1,
     subplots: tuple[int, int] = (1, 1),
