@@ -26,23 +26,16 @@ def restore_rcparams():
 
 @pytest.fixture
 def no_latex(monkeypatch):
-    monkeypatch.setattr(latex.shutil, "which", lambda _: None)
-    latex.latex_available.cache_clear()
-    yield
-    latex.latex_available.cache_clear()
+    monkeypatch.setattr(latex, "_find_executable", lambda _: None)
 
 
 @pytest.fixture
 def fake_latex(monkeypatch):
-    monkeypatch.setattr(latex.shutil, "which", lambda exe: f"/usr/bin/{exe}")
-    latex.latex_available.cache_clear()
-    yield
-    latex.latex_available.cache_clear()
+    monkeypatch.setattr(latex, "_find_executable", lambda exe: f"/usr/bin/{exe}")
 
 
 @pytest.fixture
 def real_latex():
-    latex.latex_available.cache_clear()
     if not lps.latex_available():
         if REQUIRE_LATEX:
             pytest.fail(f"LaTeX required but missing: {latex.missing_latex_executables()}")
