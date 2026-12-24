@@ -3,7 +3,7 @@
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/);
 before 1.0, minor versions may contain breaking changes.
 
-## Unreleased
+## 0.3.0
 
 - **Breaking:** `set_style` and `lps.style` now start from your matplotlibrc defaults, so matplotlib settings changed
   before are discarded instead of kept. Switching between configs no longer leaves settings behind, even with
