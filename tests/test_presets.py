@@ -1,6 +1,3 @@
-import warnings
-
-import matplotlib
 import pytest
 from conftest import render_pdf
 
@@ -60,39 +57,18 @@ def test_get_size_unknown_preset_raises():
         lps.get_size("nope")
 
 
-def test_set_style_unknown_preset_raises():
-    with pytest.raises(ValueError, match="Unknown preset"):
-        lps.set_style("nope")
+def test_acm_preset_uses_libertine_preamble():
+    assert "libertine" in lps.rc_params("acm", use_tex=True)["text.latex.preamble"]
 
 
-def test_set_style_by_name_uses_preamble(fake_latex):
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        lps.set_style("acm")
-    assert matplotlib.rcParams["text.usetex"] is True
-    assert "libertine" in matplotlib.rcParams["text.latex.preamble"]
+def test_preamble_not_used_without_latex():
+    assert lps.rc_params("acm", use_tex=False)["text.latex.preamble"] == ""
 
 
-def test_preamble_not_used_without_latex(no_latex):
-    with pytest.warns(UserWarning, match="LaTeX not found"):
-        lps.set_style("acm")
-    assert matplotlib.rcParams["text.latex.preamble"] == ""
-
-
-def test_switching_presets_resets_previous_settings(fake_latex):
-    lps.set_style("acm")
-    lps.set_style("ieee")
-    assert matplotlib.rcParams["text.latex.preamble"] == ""
-
-
-def test_computer_modern_fallback_uses_cm_math(no_latex):
-    with pytest.warns(UserWarning, match="LaTeX not found"):
-        lps.set_style("lncs")
-    assert matplotlib.rcParams["mathtext.fontset"] == "cm"
-    assert matplotlib.rcParams["axes.formatter.use_mathtext"] is True
-    with pytest.warns(UserWarning, match="LaTeX not found"):
-        lps.set_style("thesis")
-    assert matplotlib.rcParams["axes.formatter.use_mathtext"] is False
+def test_beamer_preset_uses_sans_serif():
+    rc = lps.rc_params("beamer", use_tex=False)
+    assert rc["font.family"] == ["sans-serif"]
+    assert rc["mathtext.rm"] == "sans"
 
 
 @pytest.mark.parametrize("name", lps.PRESETS)

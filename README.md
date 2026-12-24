@@ -54,10 +54,18 @@ with lps.style("ieee"):
 ```
 
 - `lps.style(...)` applies a style inside the `with` block and restores all matplotlib settings afterwards.
-  `lps.set_style(...)` applies it for the rest of the script instead.
+  `lps.set_style(...)` applies it for the rest of the script instead. Both start from your matplotlibrc defaults,
+  so matplotlib settings changed before are discarded: make your own tweaks after `set_style` or inside the block.
 - `lps.subplots(nrows, ncols, ...)` works like `plt.subplots`, sized for the active style (the `thesis` preset if
   none is set). `config=` selects another preset.
 - `lps.savefig(path)` saves the current figure with a tight bounding box and without a creation date.
+
+To use the settings with your own matplotlib code, `lps.rc_params(...)` returns them as a dict:
+
+```python
+with mpl.rc_context(lps.rc_params("ieee")):
+    ...
+```
 
 ## Figure sizes
 

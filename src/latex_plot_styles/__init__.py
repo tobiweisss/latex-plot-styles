@@ -6,9 +6,9 @@ from typing import Any
 
 from .configs import PRESETS, Config
 from .figure_size import get_size
-from .helpers import savefig, style, subplots
+from .helpers import savefig, subplots
 from .latex import latex_available
-from .matplotlib_style import set_style
+from .matplotlib_style import rc_params, set_style, style
 from .palettes import PALETTES
 
 __version__ = version("latex_plot_styles")
@@ -19,6 +19,7 @@ __all__ = [
     "Config",
     "get_size",
     "latex_available",
+    "rc_params",
     "savefig",
     "set_style",
     "style",

@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/);
 before 1.0, minor versions may contain breaking changes.
 
+## Unreleased
+
+- **Breaking:** `set_style` and `lps.style` now start from your matplotlibrc defaults, so matplotlib settings changed
+  before are discarded instead of kept. Switching between configs no longer leaves settings behind, even with
+  different style sheets. Make your own tweaks after `set_style` or inside the `with` block.
+- new `lps.rc_params(config)`: the complete matplotlib settings of a config as a dict, e.g. for `mpl.rc_context`
+- the config used by `lps.subplots` is now shared across threads, like matplotlib's own settings
+- the warning when LaTeX is missing now points at your own code instead of the package
+
 ## 0.2.0
 
 - `use_tex="auto"` is the new default: uses LaTeX if installed, otherwise warns and falls back to matplotlib's math rendering (`use_tex=True` now raises an error if LaTeX is missing)

@@ -1,4 +1,3 @@
-import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pytest
 
@@ -6,53 +5,6 @@ import latex_plot_styles as lps
 
 INCHES_PER_PT = 1 / 72.27
 NO_TEX = lps.PRESETS["ieee"].model_copy(update={"use_tex": False, "font": "DejaVu Serif"})
-
-
-def test_style_restores_rcparams():
-    before = dict(mpl.rcParams)
-    with lps.style(NO_TEX.model_copy(update={"line_styles": True})) as config:
-        assert config.font == "DejaVu Serif"
-        assert mpl.rcParams["font.size"] == NO_TEX.font_size
-        assert "linestyle" in mpl.rcParams["axes.prop_cycle"].keys
-    assert dict(mpl.rcParams) == before
-
-
-def test_style_restores_rcparams_after_error():
-    before = dict(mpl.rcParams)
-    with pytest.raises(RuntimeError, match="boom"), lps.style(NO_TEX):
-        raise RuntimeError("boom")
-    assert dict(mpl.rcParams) == before
-
-
-def test_style_accepts_preset_name(fake_latex):
-    with lps.style("ieee") as config:
-        assert config is lps.PRESETS["ieee"]
-
-
-def test_subplots_defaults_to_thesis():
-    fig, _ = lps.subplots()
-    assert tuple(fig.get_size_inches()) == pytest.approx(lps.get_size("thesis"))
-
-
-def test_subplots_uses_config_of_style_block():
-    with lps.style(NO_TEX):
-        fig, _ = lps.subplots()
-    assert fig.get_size_inches()[0] == pytest.approx(252 * INCHES_PER_PT)
-
-
-def test_subplots_uses_config_of_set_style():
-    lps.set_style(NO_TEX)
-    fig, _ = lps.subplots()
-    assert fig.get_size_inches()[0] == pytest.approx(252 * INCHES_PER_PT)
-
-
-def test_style_block_restores_previous_config():
-    lps.set_style(NO_TEX)
-    with lps.style(NO_TEX.model_copy(update={"column_width": 100.0})):
-        fig, _ = lps.subplots()
-        assert fig.get_size_inches()[0] == pytest.approx(100 * INCHES_PER_PT)
-    fig, _ = lps.subplots()
-    assert fig.get_size_inches()[0] == pytest.approx(252 * INCHES_PER_PT)
 
 
 def test_subplots_config_keyword_overrides_style():

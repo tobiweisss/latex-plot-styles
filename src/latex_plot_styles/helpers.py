@@ -1,7 +1,5 @@
-"""Convenience wrappers around matplotlib: temporary styles, document-sized figures, reproducible saving."""
+"""Convenience wrappers around matplotlib: document-sized figures and reproducible saving."""
 
-from collections.abc import Generator
-from contextlib import contextmanager
 from os import PathLike
 from pathlib import Path
 from typing import Any, Literal
@@ -10,44 +8,12 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 
-from .configs import Config, resolve_config
+from .configs import Config
 from .figure_size import get_size
-from .matplotlib_style import _active_config, set_style
+from .matplotlib_style import active_config
 
 # Metadata entries that contain the current date, per output format.
 _DATE_METADATA = {"pdf": "CreationDate", "svg": "Date"}
-
-
-@contextmanager
-def style(config: Config | str = "thesis") -> Generator[Config, None, None]:
-    """Apply a style only inside a ``with`` block.
-
-    All rcParams changed by :func:`set_style` are restored when the block ends, also after an error.
-    Inside the block, :func:`subplots` uses this config by default.
-
-    Parameters
-    ----------
-    config : Config or str, optional
-        Configuration object or preset name (see ``PRESETS``). Default is ``"thesis"``.
-
-    Yields
-    ------
-    Config
-        The applied configuration.
-
-    Examples
-    --------
-    >>> with lps.style("ieee"):
-    ...     fig, ax = lps.subplots()
-    """
-    token = _active_config.set(None)
-    try:
-        with mpl.rc_context():
-            config = resolve_config(config)
-            set_style(config)
-            yield config
-    finally:
-        _active_config.reset(token)
 
 
 def subplots(
@@ -66,8 +32,8 @@ def subplots(
     nrows, ncols : int, optional
         Number of rows and columns of subplots. Default is 1.
     config : Config or str, optional
-        Configuration object or preset name. Default is the config of the enclosing :func:`style` block or
-        the last :func:`set_style` call, and ``"thesis"`` if there is none.
+        Configuration object or preset name. Default is the Active Config: the config of the enclosing
+        :func:`style` block or the last :func:`set_style` call, and ``"thesis"`` if there is none.
     fraction : float, optional
         Fraction of the width to occupy. Default is 1.
     span : {"column", "text"}, optional
@@ -80,9 +46,9 @@ def subplots(
     tuple
         The figure and the axes, as returned by ``plt.subplots``.
     """
-    if config is None:
-        config = _active_config.get() or "thesis"
-    figsize = get_size(config, fraction=fraction, subplots=(nrows, ncols), span=span)
+    figsize = get_size(
+        config if config is not None else active_config(), fraction=fraction, subplots=(nrows, ncols), span=span
+    )
     return plt.subplots(nrows, ncols, figsize=figsize, **kwargs)
 
 

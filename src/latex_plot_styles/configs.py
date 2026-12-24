@@ -37,6 +37,9 @@ class Config(BaseModel):
     line_styles: bool = False
 
 
+# Preset used when no Config is given.
+DEFAULT_PRESET = "thesis"
+
 # Dimensions measured with TeX Live 2025 (\the\textwidth, \the\columnwidth, \the\textheight in the body).
 PRESETS: dict[str, Config] = {
     # Thesis layout this package was originally written for
