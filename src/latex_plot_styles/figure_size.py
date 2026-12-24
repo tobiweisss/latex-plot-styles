@@ -4,6 +4,10 @@ import warnings
 from typing import Literal
 
 from .configs import DEFAULT_PRESET, Config, resolve_config
+from .utils import _warn_outside_package
+
+# Height/width of the golden ratio, the default aspect of a subplot: https://disq.us/p/2940ij3
+GOLDEN_RATIO = (5**0.5 - 1) / 2
 
 
 def get_size(
@@ -15,6 +19,7 @@ def get_size(
     *,
     nrows: int = 1,
     ncols: int = 1,
+    aspect: float = GOLDEN_RATIO,
 ) -> tuple[float, float]:
     """Get a LaTeX-compatible figure size for a given fraction of the text width and a given aspect ratio.
 
@@ -34,11 +39,25 @@ def get_size(
         both columns (``figure*``). In one-column documents both give the full text width.
     nrows, ncols : int, optional
         Number of rows and columns of subplots, like in :func:`subplots`. Default is 1.
+    aspect : float, optional
+        Height/width of one subplot, e.g. ``1`` for square or ``0.3`` for wide plots. Default is the golden ratio
+        (0.618). This shapes the figure, not the axes: labels take up part of it. For exactly square axes, e.g.
+        a heatmap, also call ``ax.set_box_aspect(1)``.
 
     Returns
     -------
     tuple
         Figure size in inches. If a config is used, the height is capped at ``config.height``.
+
+    Raises
+    ------
+    ValueError
+        If ``aspect`` is not positive.
+
+    Warns
+    -----
+    UserWarning
+        If the height is capped at ``config.height``, so the subplots are flatter than ``aspect``.
     """
     # Inspired by https://jwalton.info/Embed-Publication-Matplotlib-Latex/
     if subplots is not None:
@@ -50,6 +69,8 @@ def get_size(
             stacklevel=2,
         )
         nrows, ncols = subplots
+    if aspect <= 0:
+        raise ValueError(f"aspect must be positive, got {aspect}.")
     if width is None:
         if config is None:
             raise ValueError("At least one of width or config must be provided.")
@@ -63,15 +84,16 @@ def get_size(
     # Convert from pt to inches
     inches_per_pt = 1 / 72.27
 
-    # Golden ratio to set aesthetic figure height
-    # https://disq.us/p/2940ij3
-    golden_ratio = (5**0.5 - 1) / 2
-
     # Figure width in inches
     fig_width_in = fig_width_pt * inches_per_pt
     # Figure height in inches
-    fig_height_in = fig_width_in * golden_ratio * (nrows / ncols)
-    if max_height is not None:
-        fig_height_in = min(fig_height_in, max_height * inches_per_pt)
+    fig_height_in = fig_width_in * aspect * (nrows / ncols)
+    if max_height is not None and fig_height_in > max_height * inches_per_pt:
+        _warn_outside_package(
+            f"The figure is {fig_height_in / inches_per_pt:.0f}pt high, more than the text height of "
+            f"{max_height:.0f}pt: its height is reduced, so the subplots are flatter than aspect={aspect:.3g}. "
+            "Use fewer rows or a smaller aspect."
+        )
+        fig_height_in = max_height * inches_per_pt
 
     return (fig_width_in, fig_height_in)

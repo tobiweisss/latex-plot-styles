@@ -10,7 +10,7 @@ from matplotlib.figure import Figure
 from matplotlib.layout_engine import PlaceHolderLayoutEngine
 
 from .configs import Config
-from .figure_size import get_size
+from .figure_size import GOLDEN_RATIO, get_size
 from .matplotlib_style import active_config
 
 # Metadata entries that contain the current date, per output format.
@@ -24,6 +24,7 @@ def subplots(
     config: Config | str | None = None,
     fraction: float = 1,
     span: Literal["column", "text"] = "column",
+    aspect: float = GOLDEN_RATIO,
     **kwargs: Any,  # noqa: ANN401
 ) -> tuple[Figure, Any]:
     """Create a figure and subplots sized for the document, like ``plt.subplots``.
@@ -39,6 +40,8 @@ def subplots(
         Fraction of the width to occupy. Default is 1.
     span : {"column", "text"}, optional
         See :func:`get_size`. Default is ``"column"``.
+    aspect : float, optional
+        Height/width of one subplot, see :func:`get_size`. Default is the golden ratio (0.618).
     **kwargs
         Passed on to ``plt.subplots``, e.g. ``sharex``.
 
@@ -48,7 +51,12 @@ def subplots(
         The figure and the axes, as returned by ``plt.subplots``.
     """
     figsize = get_size(
-        config if config is not None else active_config(), fraction=fraction, nrows=nrows, ncols=ncols, span=span
+        config if config is not None else active_config(),
+        fraction=fraction,
+        nrows=nrows,
+        ncols=ncols,
+        span=span,
+        aspect=aspect,
     )
     return plt.subplots(nrows, ncols, figsize=figsize, **kwargs)
 

@@ -1,3 +1,5 @@
+import warnings
+
 import pytest
 
 import latex_plot_styles as lps
@@ -32,9 +34,42 @@ def test_subplots_scale_height():
     assert h_wide == pytest.approx(h_single / 2)
 
 
-def test_height_capped_by_config():
-    _, height = lps.get_size(nrows=10)
+def test_height_capped_by_config_warns():
+    with pytest.warns(UserWarning, match="flatter than aspect") as record:
+        _, height = lps.get_size(nrows=10)
     assert height == pytest.approx(lps.PRESETS["thesis"].height * INCHES_PER_PT)
+    assert record[0].filename == __file__
+
+
+def test_capped_subplots_warning_points_at_caller():
+    with pytest.warns(UserWarning, match="flatter than aspect") as record:
+        lps.subplots(4, 1, config="thesis")
+    assert record[0].filename == __file__
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [{}, {"nrows": 2}, {"aspect": 1}, {"width": 72.27, "nrows": 100}],
+    ids=["default", "rows", "square", "width"],
+)
+def test_no_warning_below_height_limit(kwargs):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        lps.get_size(**kwargs)
+
+
+@pytest.mark.parametrize("aspect", [1, 0.3, 1.5])
+def test_aspect_sets_height_per_subplot(aspect):
+    width, height = lps.get_size("ieee", aspect=aspect)
+    assert height == pytest.approx(width * aspect)
+    _, grid_height = lps.get_size("ieee", aspect=aspect, nrows=2, ncols=3)
+    assert grid_height == pytest.approx(width * aspect * 2 / 3)
+
+
+@pytest.mark.parametrize("aspect", [0, -1])
+def test_aspect_must_be_positive(aspect):
+    with pytest.raises(ValueError, match="aspect must be positive"):
+        lps.get_size(aspect=aspect)
 
 
 def test_no_width_and_no_config_raises():
