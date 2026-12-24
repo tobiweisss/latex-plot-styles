@@ -1,5 +1,6 @@
 """Compute LaTeX-compatible figure sizes."""
 
+import warnings
 from typing import Literal
 
 from .configs import DEFAULT_PRESET, Config, resolve_config
@@ -9,8 +10,11 @@ def get_size(
     config: Config | str | None = DEFAULT_PRESET,
     width: float | None = None,
     fraction: float = 1,
-    subplots: tuple[int, int] = (1, 1),
+    subplots: tuple[int, int] | None = None,
     span: Literal["column", "text"] = "column",
+    *,
+    nrows: int = 1,
+    ncols: int = 1,
 ) -> tuple[float, float]:
     """Get a LaTeX-compatible figure size for a given fraction of the text width and a given aspect ratio.
 
@@ -18,16 +22,18 @@ def get_size(
     ----------
     config : Config or str, optional
         Configuration object or preset name (see ``PRESETS``). Default is ``"thesis"``.
-    width : float|None
-        Width of the plot in points. Default is None and the width is taken from the config object.
-        If the width is provided, the config object is ignored.
+    width : float, optional
+        Width of the figure in pt, for when you only know a width. If given, ``config``, ``span`` and the height
+        limit are ignored. Default is None: the width is taken from the config.
     fraction : float, optional
         Fraction of the text width to occupy. Default is 1.
     subplots : tuple, optional
-        Number of subplots. Default is (1,1).
+        Deprecated, use ``nrows`` and ``ncols`` instead.
     span : {"column", "text"}, optional
         In two-column documents, ``"column"`` (default) fits a figure into one column and ``"text"`` spans
         both columns (``figure*``). In one-column documents both give the full text width.
+    nrows, ncols : int, optional
+        Number of rows and columns of subplots, like in :func:`subplots`. Default is 1.
 
     Returns
     -------
@@ -35,6 +41,15 @@ def get_size(
         Figure size in inches. If a config is used, the height is capped at ``config.height``.
     """
     # Inspired by https://jwalton.info/Embed-Publication-Matplotlib-Latex/
+    if subplots is not None:
+        if (nrows, ncols) != (1, 1):
+            raise TypeError("Pass either subplots or nrows/ncols, not both.")
+        warnings.warn(
+            "get_size(subplots=(rows, cols)) is deprecated, use get_size(nrows=rows, ncols=cols) instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        nrows, ncols = subplots
     if width is None:
         if config is None:
             raise ValueError("At least one of width or config must be provided.")
@@ -55,7 +70,7 @@ def get_size(
     # Figure width in inches
     fig_width_in = fig_width_pt * inches_per_pt
     # Figure height in inches
-    fig_height_in = fig_width_in * golden_ratio * (subplots[0] / subplots[1])
+    fig_height_in = fig_width_in * golden_ratio * (nrows / ncols)
     if max_height is not None:
         fig_height_in = min(fig_height_in, max_height * inches_per_pt)
 

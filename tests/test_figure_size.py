@@ -18,24 +18,37 @@ def test_fraction_scales_width():
     assert half_width == pytest.approx(full_width / 2)
 
 
-def test_explicit_width_overrides_config():
-    width, _ = lps.get_size(width=72.27)
+def test_explicit_width_ignores_config_span_and_height_limit():
+    width, height = lps.get_size("ieee", width=72.27, span="text", nrows=100)
     assert width == pytest.approx(1.0)
+    assert height == pytest.approx(100 * GOLDEN_RATIO)
 
 
 def test_subplots_scale_height():
     _, h_single = lps.get_size()
-    _, h_tall = lps.get_size(subplots=(2, 1))
-    _, h_wide = lps.get_size(subplots=(1, 2))
+    _, h_tall = lps.get_size(nrows=2)
+    _, h_wide = lps.get_size(ncols=2)
     assert h_tall == pytest.approx(2 * h_single)
     assert h_wide == pytest.approx(h_single / 2)
 
 
 def test_height_capped_by_config():
-    _, height = lps.get_size(subplots=(10, 1))
+    _, height = lps.get_size(nrows=10)
     assert height == pytest.approx(lps.PRESETS["thesis"].height * INCHES_PER_PT)
 
 
 def test_no_width_and_no_config_raises():
     with pytest.raises(ValueError, match="width or config"):
         lps.get_size(config=None)
+
+
+def test_subplots_tuple_is_deprecated():
+    with pytest.warns(DeprecationWarning, match="use get_size\\(nrows=rows, ncols=cols\\)") as record:
+        size = lps.get_size(subplots=(2, 3))
+    assert size == lps.get_size(nrows=2, ncols=3)
+    assert record[0].filename == __file__
+
+
+def test_subplots_tuple_and_nrows_conflict():
+    with pytest.raises(TypeError, match="either subplots or nrows/ncols"):
+        lps.get_size(subplots=(2, 1), nrows=2)
